@@ -165,10 +165,14 @@ func rawURL(repo, commit, file string) string {
 }
 
 // tree is the files of one archive at a commit, by path inside the repo.
+// If the repository is gone, there are no files: kept holds the archive's
+// URLs from the previous sources.json instead, by SHA-1.
 type tree struct {
 	archive archive
 	commit  string
 	files   map[string][]byte
+	gone    bool
+	kept    map[string]string
 }
 
 // sourceStats is one row of the coverage report.
@@ -177,6 +181,7 @@ type sourceStats struct {
 	unique  int
 	inDB    int
 	missing []string // files whose hash isn't in the database
+	gone    bool     // counts are of the kept entries, not the files
 }
 
 // result is everything generate produces (and, set by run, the upstream
@@ -212,40 +217,12 @@ func generate(db *catalogue.DB, trees []tree, generated string) result {
 
 	for _, t := range trees {
 		res.sources.Sources[t.archive.id] = t.archive.info
-		st := sourceStats{name: t.archive.info.Name}
-		seen := map[string]bool{}
 
-		for _, file := range sortedKeys(t.files) {
-			if !t.archive.include(file) {
-				continue
-			}
-
-			hash := sha1Hex(t.files[file])
-			if t.archive.id == "chip8archive" {
-				res.archiveHashes[strings.TrimSuffix(path.Base(file), path.Ext(file))] = hash
-			}
-
-			if seen[hash] {
-				continue
-			}
-
-			seen[hash] = true
-			all[hash] = true
-			st.unique++
-
-			if _, ok := db.ROM(hash); !ok {
-				st.missing = append(st.missing, file)
-
-				continue
-			}
-
-			st.inDB++
-
-			res.sources.ROMs[hash] = addLocation(res.sources.ROMs[hash],
-				catalogue.Location{Source: t.archive.id, URL: locationURL(t, file)})
+		if t.gone {
+			res.stats = append(res.stats, keep(db, t, &res.sources, all))
+		} else {
+			res.stats = append(res.stats, hashTree(db, t, &res, all))
 		}
-
-		res.stats = append(res.stats, st)
 	}
 
 	res.allUnique = len(all)
@@ -259,7 +236,68 @@ func generate(db *catalogue.DB, trees []tree, generated string) result {
 	return res
 }
 
-func sortedKeys(m map[string][]byte) []string {
+// hashTree hashes an archive's ROMs and adds the database's to the
+// manifest, and every hash to all.
+func hashTree(db *catalogue.DB, t tree, res *result, all map[string]bool) sourceStats {
+	st := sourceStats{name: t.archive.info.Name}
+	seen := map[string]bool{}
+
+	for _, file := range sortedKeys(t.files) {
+		if !t.archive.include(file) {
+			continue
+		}
+
+		hash := sha1Hex(t.files[file])
+		if t.archive.id == "chip8archive" {
+			res.archiveHashes[strings.TrimSuffix(path.Base(file), path.Ext(file))] = hash
+		}
+
+		if seen[hash] {
+			continue
+		}
+
+		seen[hash] = true
+		all[hash] = true
+		st.unique++
+
+		if _, ok := db.ROM(hash); !ok {
+			st.missing = append(st.missing, file)
+
+			continue
+		}
+
+		st.inDB++
+
+		res.sources.ROMs[hash] = addLocation(res.sources.ROMs[hash],
+			catalogue.Location{Source: t.archive.id, URL: locationURL(t, file)})
+	}
+
+	return st
+}
+
+// keep adds a gone archive's kept locations to sources, for the ROMs the
+// database still has. The others are listed as missing, by URL.
+func keep(db *catalogue.DB, t tree, sources *catalogue.Sources, all map[string]bool) sourceStats {
+	st := sourceStats{name: t.archive.info.Name, gone: true}
+
+	for _, hash := range sortedKeys(t.kept) {
+		all[hash] = true
+		st.unique++
+
+		if _, ok := db.ROM(hash); !ok {
+			st.missing = append(st.missing, t.kept[hash])
+
+			continue
+		}
+
+		st.inDB++
+		sources.ROMs[hash] = addLocation(sources.ROMs[hash], catalogue.Location{Source: t.archive.id, URL: t.kept[hash]})
+	}
+
+	return st
+}
+
+func sortedKeys[V any](m map[string]V) []string {
 	keys := make([]string, 0, len(m))
 	for k := range m {
 		keys = append(keys, k)
@@ -276,14 +314,7 @@ func report(res result, db *catalogue.DB, conflicts []catalogue.Conflict) string
 
 	fmt.Fprintf(&b, "# ROM coverage\n\nGenerated %s by `cmd/catalogue-gen`.\n\n", res.sources.Generated)
 	fmt.Fprintf(&b, "chip-8-database: %d programs, %d ROMs.\n\n", res.upstream.programs, res.upstream.roms)
-	b.WriteString("| Source | Unique ROMs | In database | Missing |\n|---|---|---|---|\n")
-
-	for _, s := range res.stats {
-		fmt.Fprintf(&b, "| %s | %d | %d | %d |\n", s.name, s.unique, s.inDB, len(s.missing))
-	}
-
-	fmt.Fprintf(&b, "| **All combined** | **%d** | **%d** | **%d** |\n",
-		res.allUnique, res.allInDB, res.allUnique-res.allInDB)
+	writeSourceTable(&b, res)
 	fmt.Fprintf(&b, "\nDownloadable ROMs in the manifest: %d of %d in the database and Chippie's overlay.\n",
 		len(res.sources.ROMs), db.ROMCount())
 
@@ -328,6 +359,33 @@ func report(res result, db *catalogue.DB, conflicts []catalogue.Conflict) string
 	}
 
 	return b.String()
+}
+
+// writeSourceTable writes the report's table of sources, and a note if any
+// is gone.
+func writeSourceTable(b *strings.Builder, res result) {
+	b.WriteString("| Source | Unique ROMs | In database | Missing |\n|---|---|---|---|\n")
+
+	gone := false
+
+	for _, s := range res.stats {
+		name := s.name
+		if s.gone {
+			name += " **(gone†)**"
+			gone = true
+		}
+
+		fmt.Fprintf(b, "| %s | %d | %d | %d |\n", name, s.unique, s.inDB, len(s.missing))
+	}
+
+	fmt.Fprintf(b, "| **All combined** | **%d** | **%d** | **%d** |\n",
+		res.allUnique, res.allInDB, res.allUnique-res.allInDB)
+
+	if gone {
+		b.WriteString("\n† The repository returns 404, so its ROMs couldn't be downloaded and hashed. " +
+			"These are the entries kept from the previous `sources.json`; its ROMs that aren't in " +
+			"chip-8-database aren't known any more.\n")
+	}
 }
 
 // jsonMarshal encodes the manifest as written to sources.json.

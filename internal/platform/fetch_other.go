@@ -32,7 +32,7 @@ func FetchWithHeaders(ctx context.Context, url string, limit int, headers map[st
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("fetch %s: %w: %d", url, ErrHTTPStatus, resp.StatusCode)
+		return nil, statusError(url, resp.StatusCode)
 	}
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, int64(limit)+1))

@@ -248,3 +248,64 @@ func TestHostedROMsAreInManifest(t *testing.T) {
 		t.Errorf("%d hosted ROMs, want 18", roms)
 	}
 }
+
+// An archive whose repository is gone keeps its previous locations, in its
+// place among the archives, for the ROMs the database still has.
+func TestGenerateGoneArchive(t *testing.T) {
+	t.Parallel()
+
+	shared, only, dropped := []byte("shared ROM"), []byte("only in the gone archive"), []byte("dropped upstream")
+	db := testDB(t, sha1Hex(shared), sha1Hex(only))
+
+	previous := &catalogue.Sources{ROMs: map[string][]catalogue.Location{
+		sha1Hex(shared):  {{Source: "kripod", URL: "old kripod URL"}, {Source: "octojam-itch", URL: "u1"}},
+		sha1Hex(only):    {{Source: "octojam-itch", URL: "u2"}},
+		sha1Hex(dropped): {{Source: "octojam-itch", URL: "u3"}},
+	}}
+
+	octojam := archiveByID(t, "octojam-itch")
+	res := generate(db, []tree{
+		{archive: octojam, commit: "c9", gone: true, kept: keptLocations(previous, octojam.id)},
+		{archive: archives[1], commit: "c2", files: map[string][]byte{"games/Shared.ch8": shared}},
+	}, "2026-12-03T00:00:00Z")
+
+	locs := res.sources.ROMs[sha1Hex(shared)]
+	if len(locs) != 2 || locs[0].URL != "u1" || locs[1].Source != "kripod" {
+		t.Errorf("shared ROM locations %+v, want the kept URL, then kripod's", locs)
+	}
+
+	if locs := res.sources.ROMs[sha1Hex(only)]; len(locs) != 1 || locs[0].URL != "u2" {
+		t.Errorf("kept ROM locations %+v, want u2", locs)
+	}
+
+	if _, ok := res.sources.ROMs[sha1Hex(dropped)]; ok {
+		t.Error("a kept ROM the database no longer has is in the manifest")
+	}
+
+	st := res.stats[0]
+	if !st.gone || st.unique != 3 || st.inDB != 2 || len(st.missing) != 1 || st.missing[0] != "u3" {
+		t.Errorf("stats %+v, want gone, 3 unique, 2 in the database, u3 missing", st)
+	}
+
+	if r := report(res, db, nil); !strings.Contains(r, "(gone†)") || !strings.Contains(r, "† The repository returns 404") {
+		t.Errorf("report doesn't mark the gone archive:\n%s", r)
+	}
+
+	if got := keptLocations(nil, octojam.id); len(got) != 0 {
+		t.Errorf("keptLocations(nil) = %v, want empty", got)
+	}
+}
+
+func archiveByID(t *testing.T, id string) archive {
+	t.Helper()
+
+	for _, a := range archives {
+		if a.id == id {
+			return a
+		}
+	}
+
+	t.Fatalf("no archive %q", id)
+
+	return archive{}
+}

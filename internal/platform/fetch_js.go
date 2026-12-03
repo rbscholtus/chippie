@@ -39,7 +39,7 @@ func FetchWithHeaders(ctx context.Context, url string, limit int, headers map[st
 	}
 
 	if !resp.Get("ok").Bool() {
-		return nil, fmt.Errorf("fetch %s: %w: %d", url, ErrHTTPStatus, resp.Get("status").Int())
+		return nil, statusError(url, resp.Get("status").Int())
 	}
 
 	buf, err := await(ctx, abort, resp.Call("arrayBuffer"))
