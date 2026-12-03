@@ -39,16 +39,17 @@ func TestFetch(t *testing.T) {
 		t.Errorf("auth: header not sent: %v", err)
 	}
 
-	if _, err := Fetch(t.Context(), srv.URL+"/auth", 10); !errors.Is(err, ErrHTTPStatus) {
-		t.Errorf("auth without header: err=%v, want ErrHTTPStatus", err)
+	if _, err := Fetch(t.Context(), srv.URL+"/auth", 10); !errors.Is(err, ErrHTTPStatus) || errors.Is(err, ErrNotFound) {
+		t.Errorf("auth without header: err=%v, want ErrHTTPStatus and not ErrNotFound", err)
 	}
 
 	if _, err := Fetch(t.Context(), srv.URL+"/big", 10); !errors.Is(err, ErrTooLarge) {
 		t.Errorf("big: err=%v, want ErrTooLarge", err)
 	}
 
-	if _, err := Fetch(t.Context(), srv.URL+"/missing", 10); !errors.Is(err, ErrHTTPStatus) {
-		t.Errorf("missing: err=%v, want ErrHTTPStatus", err)
+	_, err = Fetch(t.Context(), srv.URL+"/missing", 10)
+	if !errors.Is(err, ErrHTTPStatus) || !errors.Is(err, ErrNotFound) {
+		t.Errorf("missing: err=%v, want ErrHTTPStatus and ErrNotFound", err)
 	}
 
 	ctx, cancel := context.WithCancel(t.Context())

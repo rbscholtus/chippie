@@ -22,6 +22,11 @@
 //
 // -summary writes a Markdown comparison with the previous snapshot (counts
 // and pins), which the refresh workflow shows on its run page and in its PR.
+//
+// A ROM archive whose repository GitHub answers 404 for (deleted or made
+// private) doesn't stop the refresh: it keeps its pin and its entries from
+// the previous sources.json, and the report and summary say so. Any other
+// error, and a 404 for chip-8-database, still does.
 package main
 
 import (
@@ -100,6 +105,7 @@ func run(ctx context.Context, o options) error {
 	}
 
 	before, hadBefore := readState(dir)
+	previous := readSources(filepath.Join(dir, "sources.json"))
 
 	if o.updatePins {
 		if err := resolvePins(ctx, pins); err != nil {
@@ -121,7 +127,7 @@ func run(ctx context.Context, o options) error {
 		return err
 	}
 
-	trees, err := fetchTrees(ctx, pins, o.hostedDir)
+	trees, err := fetchTrees(ctx, pins, o.hostedDir, previous)
 	if err != nil {
 		return err
 	}
@@ -141,7 +147,10 @@ func run(ctx context.Context, o options) error {
 	}
 
 	upstream.downloadable, upstream.conflicts = len(res.sources.ROMs), conflicts
-	after := snapshotState{counts: upstream, pins: pins, overlayDone: done, overlayLinks: doneLinks(overlay)}
+	after := snapshotState{
+		counts: upstream, pins: pins, overlayDone: done, overlayLinks: doneLinks(overlay),
+		unreachable: unreachable(trees),
+	}
 
 	if err := os.WriteFile(o.summaryPath, []byte(summary(before, hadBefore, after)), 0o600); err != nil {
 		return fmt.Errorf("write summary: %w", err)
@@ -151,12 +160,24 @@ func run(ctx context.Context, o options) error {
 }
 
 // fetchTrees downloads every archive at its pinned commit and reads the
-// hosted ROMs, in that order (chip8Archive first).
-func fetchTrees(ctx context.Context, pins map[string]string, hostedDir string) ([]tree, error) {
+// hosted ROMs, in that order (chip8Archive first). An archive whose
+// repository is gone keeps its locations from previous (nil on a first run).
+func fetchTrees(
+	ctx context.Context, pins map[string]string, hostedDir string, previous *catalogue.Sources,
+) ([]tree, error) {
 	trees := make([]tree, 0, len(archives)+1)
 
 	for _, a := range archives {
 		files, err := fetchTree(ctx, a.repo, pins[a.repo], a.include)
+		if errors.Is(err, platform.ErrNotFound) {
+			kept := keptLocations(previous, a.id)
+			trees = append(trees, tree{archive: a, commit: pins[a.repo], gone: true, kept: kept})
+			log.Printf("%s@%.7s: gone (404); keeping its %d ROMs from the previous sources.json",
+				a.repo, pins[a.repo], len(kept))
+
+			continue
+		}
+
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", a.repo, err)
 		}
@@ -171,6 +192,55 @@ func fetchTrees(ctx context.Context, pins map[string]string, hostedDir string) (
 	}
 
 	return append(trees, tree{archive: hostedArchive, files: hosted}), nil
+}
+
+// readSources reads the previous sources.json; nil if it is missing or
+// doesn't parse, as on a first run.
+func readSources(path string) *catalogue.Sources {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+
+	s, err := catalogue.ParseSources(data)
+	if err != nil {
+		return nil
+	}
+
+	return s
+}
+
+// keptLocations is source's URL for each ROM in previous, by SHA-1.
+func keptLocations(previous *catalogue.Sources, source string) map[string]string {
+	kept := map[string]string{}
+	if previous == nil {
+		return kept
+	}
+
+	for hash, locs := range previous.ROMs {
+		for _, l := range locs {
+			if l.Source == source {
+				kept[hash] = l.URL
+			}
+		}
+	}
+
+	return kept
+}
+
+// unreachable describes the archives whose repository is gone, for the
+// summary.
+func unreachable(trees []tree) []string {
+	var out []string
+
+	for _, t := range trees {
+		if t.gone {
+			out = append(out, fmt.Sprintf("%s (%s): %d ROMs kept at %.7s",
+				t.archive.repo, t.archive.id, len(t.kept), t.commit))
+		}
+	}
+
+	return out
 }
 
 // applyOverlay applies Chippie's overlay (assets/catalogue/overlay.json) to the
@@ -381,8 +451,10 @@ func repos() []string {
 }
 
 // resolvePins updates each pin to the current commit of its branch or tag.
-// It uses the GitHub API, with GITHUB_TOKEN if set: without it, the limit
-// is 60 requests an hour per IP address, which shared CI runners can use up.
+// A ROM archive's repository that is gone keeps its pin; fetchTrees then
+// keeps its entries. It uses the GitHub API, with GITHUB_TOKEN if set:
+// without it, the limit is 60 requests an hour per IP address, which shared
+// CI runners can use up.
 func resolvePins(ctx context.Context, pins map[string]string) error {
 	refs := map[string]string{databaseRepo: databaseRef}
 	for _, a := range archives {
@@ -396,6 +468,12 @@ func resolvePins(ctx context.Context, pins map[string]string) error {
 
 	for repo, ref := range refs {
 		data, err := platform.FetchWithHeaders(ctx, "https://api.github.com/repos/"+repo+"/commits/"+ref, maxJSON, headers)
+		if errors.Is(err, platform.ErrNotFound) && repo != databaseRepo {
+			log.Printf("resolve %s@%s: gone (404); keeping pin %.7s", repo, ref, pins[repo])
+
+			continue
+		}
+
 		if err != nil {
 			return fmt.Errorf("resolve %s@%s: %w", repo, ref, err)
 		}

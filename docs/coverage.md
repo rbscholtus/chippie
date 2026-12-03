@@ -12,11 +12,13 @@ chip-8-database: 521 programs, 585 ROMs.
 | Matthew Mikolay's CHIP-8 programs | 6 | 6 | 0 |
 | 3D Viper Maze (Timendus) | 1 | 1 | 0 |
 | 3D VIP'r Maze (Timendus) | 2 | 2 | 0 |
-| Octojam games from itch.io (via maxisimonazzi/chip8-emulator) | 68 | 68 | 0 |
+| Octojam games from itch.io (via maxisimonazzi/chip8-emulator) **(gone†)** | 68 | 68 | 0 |
 | Revival Studios' Chip-8 Program Pack (via 00laboratories/00SChip8) | 177 | 141 | 36 |
 | Alien-Inv8sion (Timendus) | 1 | 1 | 0 |
 | Hosted by Chippie (from Zophar and David Winter) | 18 | 18 | 0 |
 | **All combined** | **365** | **329** | **36** |
+
+† The repository returns 404, so its ROMs couldn't be downloaded and hashed. These are the entries kept from the previous `sources.json`; its ROMs that aren't in chip-8-database aren't known any more.
 
 Downloadable ROMs in the manifest: 329 of 585 in the database and Chippie's overlay.
 
@@ -24,7 +26,16 @@ Downloadable ROMs in the manifest: 329 of 585 in the database and Chippie's over
 
 Additions and corrections in `assets/catalogue/overlay.json`. `catalogue-gen` deletes the "done" ones (upstream has them) from it as it writes this report.
 
-Empty.
+- change Sokoban: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Loopz: keys, description: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Loopz: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Astro Dodge: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Astro Dodge: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change SuperWorm V4: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Climax Slideshow - Part 1: keys, description: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Climax Slideshow - Part 2: keys, description: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Alien-Inv8sion: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Matches: description: waiting for https://github.com/chip-8/chip-8-database/pull/36
 
 ## Not in chip-8-database
 

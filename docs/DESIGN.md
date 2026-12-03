@@ -603,7 +603,11 @@ every URL it can be downloaded from:
   and caches them in IndexedDB. Anything wrong means the app keeps the
   snapshot.
 - **Weekly CI job:** refreshes the embedded snapshot and `sources.json`, and
-  opens a PR if anything changed.
+  opens a PR if anything changed. A ROM archive whose repository returns 404
+  (deleted or made private) doesn't fail it: `catalogue-gen` keeps that
+  archive's pin and its entries from the previous `sources.json`, marks it
+  in `docs/coverage.md` and the summary, and the workflow raises a warning.
+  Any other error, or a 404 for chip-8-database, still fails it.
 - **Second metadata source:** chip8Archive's own `programs.json` (colours,
   tickrate, quirk options for its 104 programs) is merged in. chip-8-database
   wins on conflicts. Conflicts are reported by `catalogue-gen` and are
