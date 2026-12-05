@@ -510,10 +510,13 @@ ROADMAP's "Download sources" item has the other collections checked.
 - **12 Super-CHIP ROMs exist only on Zophar.** They are ALIEN, ANT, BLINKY,
   CAR, FIELD, JOUST, PIPER, RACE, SPACEFIG, UBOAT and WORM3 from the SCHIP
   pack, plus KALEID from the CHIP-8 pack. The versions in kripod's repo are
-  different files. All 12 are in the database, and **we host these ourselves**
-  in `web/hosted-roms/`, with Zophar's attribution and `.DOC` files.
+  different files. All 12 are in the database. Zophar only offers them inside
+  zip packs, behind a redirect and without CORS, so the app can't download
+  them from there. That's why **we host these ourselves** in
+  `web/hosted-roms/`, with Zophar's attribution and `.DOC` files.
 - **6 more exist only on David Winter's page:** MINES, SQUARE, MAZE (his own
-  freeware), DRAGON1/DRAGON2 (Single Dragon) and LOOPZ. We host these too.
+  freeware), DRAGON1/DRAGON2 (Single Dragon) and LOOPZ. His page also only
+  offers them inside zip files, without CORS, so we host these too.
 - **The Revival pack has 17 of those 18 too** (all but KALEID), as the
   same files; it came to light on 2026-11-23, through 00SChip8. Chippie's
   hosted copies stay first in `sources.json` (`catalogue-gen` puts them
