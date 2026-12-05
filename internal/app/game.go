@@ -82,8 +82,10 @@ type Game struct {
 	current    library.Entry
 	currentROM []byte
 	hasROM     bool
-	starts     int  // games started (run), for the page status
-	paused     bool // the speed knob's bottom stop (setPaused)
+	extras     input.Extras // arrows, Space and Shift for current's keys hint
+	flags      flagSaver    // saves current's flag registers (flags.go)
+	starts     int          // games started (run), for the page status
+	paused     bool         // the speed knob's bottom stop (setPaused)
 
 	renderer *crt.Renderer
 	sound    sound.Output

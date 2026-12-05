@@ -475,8 +475,8 @@ func TestKeysLine(t *testing.T) {
 		rom   []byte
 		want  string
 	}{
-		{"the hint and a key beyond it", wasd, readsE, "Keys: ↑ W · ↓ S · ← A · → D · also E"},
-		{"the hint, before the game reads a key", wasd, nil, "Keys: ↑ W · ↓ S · ← A · → D"},
+		{"the hint and a key beyond it", wasd, readsE, "Keys: ↑ W · ↓ S · ← A · → D (or arrows) · also E"},
+		{"the hint, before the game reads a key", wasd, nil, "Keys: ↑ W · ↓ S · ← A · → D (or arrows)"},
 		{"no hint: the keys read", nil, readsE, "Keys it reads: E"},
 		{"no hint, nothing read", nil, nil, ""},
 	}

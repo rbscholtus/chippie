@@ -21,7 +21,7 @@ chip-8-database: 521 programs, 585 ROMs.
 
 † The repository returns 404, so its ROMs couldn't be downloaded and hashed. These are the entries kept from the previous `sources.json`; its ROMs that aren't in chip-8-database aren't known any more.
 
-Downloadable ROMs in the manifest: 329 of 585 in the database and Chippie's overlay.
+Downloadable ROMs in the manifest: 329 of 586 in the database and Chippie's overlay.
 
 ## Chippie's overlay (pending upstream)
 
@@ -37,6 +37,7 @@ Additions and corrections in `assets/catalogue/overlay.json`. `catalogue-gen` de
 - change Climax Slideshow - Part 2: keys, description: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - change Alien-Inv8sion: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - change Matches: description: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- add Depot: not yet proposed upstream
 
 ## Not in chip-8-database
 
