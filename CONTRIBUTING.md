@@ -141,7 +141,7 @@ Go file is `assets/assets.go`, which embeds the data around it (DESIGN §5).
 
 ## Assets
 
-- **Every asset has a recorded origin and licence** in `assets/LICENSES.md`:
+- **Every asset has a recorded origin and licence** in `CREDITS.md`:
   generator, model and prompt for art, licence for fonts, source for hosted
   ROMs.
 - **Fonts:** OFL or similarly free licences only.

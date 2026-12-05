@@ -40,6 +40,11 @@ jobs:
           GH_TOKEN: ${{ secrets.REFRESH_TOKEN || github.token }}
         run: |
           summary="$RUNNER_TEMP/summary.md"
+          # A gone repository doesn't fail the run (catalogue-gen keeps its
+          # entries), so say so on the run page; the summary has the details.
+          if grep -q '^\*\*Unreachable (404)' "$summary"; then
+            echo "::warning title=Unreachable ROM archive::A repository returns 404; its ROMs were kept from the previous snapshot. See the run summary."
+          fi
           # Only the snapshot and the overlay count: a coverage.md change on
           # its own (e.g. a wording change in the generator) is not worth a PR.
           if [ -z "$(git status --porcelain -- assets/catalogue/snapshot assets/catalogue/overlay.json)" ]; then

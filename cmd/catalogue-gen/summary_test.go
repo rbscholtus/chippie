@@ -39,6 +39,27 @@ func TestSummary(t *testing.T) {
 	}
 }
 
+func TestSummaryUnreachable(t *testing.T) {
+	t.Parallel()
+
+	st := snapshotState{pins: map[string]string{"a/db": "1111111aaaa"}}
+	if got := summary(st, true, st); strings.Contains(got, unreachableHeading) {
+		t.Errorf("summary lists unreachable archives when there are none:\n%s", got)
+	}
+
+	after := st
+	after.unreachable = unreachable([]tree{
+		{archive: archives[0], commit: "2222222bbbb", files: map[string][]byte{}},
+		{archive: archives[1], commit: "3333333cccc", gone: true, kept: map[string]string{"h": "u"}},
+	})
+	got := summary(st, true, after)
+
+	want := unreachableHeading + "\n\n- kripod/chip8-roms (kripod): 1 ROMs kept at 3333333\n"
+	if !strings.Contains(got, want) || strings.Contains(got, archives[0].repo+" (") {
+		t.Errorf("summary lacks %q, or lists a reachable archive:\n%s", want, got)
+	}
+}
+
 func TestSummaryFirstRun(t *testing.T) {
 	t.Parallel()
 

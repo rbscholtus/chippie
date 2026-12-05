@@ -21,6 +21,7 @@ type snapshotState struct {
 	pins         map[string]string
 	overlayDone  []string // overlay entries upstream now has, deleted by this refresh
 	overlayLinks []string // their upstream PRs and issues
+	unreachable  []string // ROM archives whose repository is gone
 }
 
 // readState reads the snapshot in dir as it is before a refresh. ok is
@@ -120,10 +121,31 @@ func summary(before snapshotState, hadBefore bool, after snapshotState) string {
 		fmt.Fprintf(&b, "| %s | %s | %s |\n", r, old, now)
 	}
 
+	writeUnreachable(&b, after)
 	writeOverlayDone(&b, after)
 
 	return b.String()
 }
+
+// writeUnreachable lists the ROM archives whose repository is gone. The
+// refresh workflow looks for its heading to raise a warning.
+func writeUnreachable(b *strings.Builder, after snapshotState) {
+	if len(after.unreachable) == 0 {
+		return
+	}
+
+	b.WriteString("\n" + unreachableHeading + "\n\n")
+
+	for _, u := range after.unreachable {
+		fmt.Fprintf(b, "- %s\n", u)
+	}
+
+	b.WriteString("\nIts ROMs still link to the pinned commit, which no longer downloads unless a player " +
+		"has it cached. Point the source at a new home, or remove it, in `cmd/catalogue-gen`.\n")
+}
+
+// unreachableHeading starts the summary's list of gone repositories.
+const unreachableHeading = "**Unreachable (404), so kept from the previous snapshot:**"
 
 // short is a commit's 7-character abbreviation.
 func short(commit string) string {

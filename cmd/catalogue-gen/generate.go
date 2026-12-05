@@ -77,9 +77,27 @@ var archives = []archive{ //nolint:gochecknoglobals // read-only configuration
 		include: func(f string) bool { return strings.HasPrefix(f, "bin/") && strings.HasSuffix(f, ".ch8") },
 	},
 	{
+		// TEMPORARY: Chippie's copy of octojam-itch's ROMs (below), which
+		// its owner sent while his repository is private. Pinned to the
+		// commit that added them, so -update-pins never moves it. Listed
+		// first so the app tries it first. Remove it, and the folder, once
+		// octojam-itch is back (DESIGN §9.1).
+		id: "octojam-chippie",
+		info: catalogue.SourceInfo{
+			Name: "Octojam games from itch.io (extracted by maxisimonazzi; temporary copy hosted by Chippie)",
+			Home: "https://github.com/rbscholtus/chippie/tree/main/third_party/octojam-itch",
+		},
+		repo: "rbscholtus/chippie", ref: "67d026f00f98557822dea0dd15ac7eaa4e186dcd",
+		include: func(f string) bool {
+			return strings.HasPrefix(f, "third_party/octojam-itch/") && strings.HasSuffix(f, ".ch8")
+		},
+	},
+	{
 		// Octojam 6-10 entries, extracted from their itch.io pages (which
 		// browsers can't download from). No licence: each game's belongs
-		// to its author. We only link, as with kripod.
+		// to its author. We only link, as with kripod. Private since
+		// 2026-11-24, so catalogue-gen keeps its last entries (a fallback
+		// after octojam-chippie) until it's public again.
 		id: "octojam-itch",
 		info: catalogue.SourceInfo{
 			Name: "Octojam games from itch.io (via maxisimonazzi/chip8-emulator)",
@@ -87,6 +105,33 @@ var archives = []archive{ //nolint:gochecknoglobals // read-only configuration
 		},
 		repo: "maxisimonazzi/chip8-emulator", ref: mainBranch,
 		include: func(f string) bool { return strings.HasPrefix(f, "roms/octojam/") && strings.HasSuffix(f, ".ch8") },
+	},
+	{
+		// Revival Studios' whole Chip-8 Program Pack (RS-C8000, 2011), as
+		// 00SChip8 ships it; kripod has only its CHIP-8 half, not the
+		// SuperChip games and demos. The repository's MIT licence is for
+		// the emulator: each game belongs to its author, and the pack may be
+		// "freely distributed in its original form". We only link, as with
+		// kripod.
+		id: "00schip8",
+		info: catalogue.SourceInfo{
+			Name: "Revival Studios' Chip-8 Program Pack (via 00laboratories/00SChip8)",
+			Home: "https://github.com/00laboratories/00SChip8/tree/master/games",
+		},
+		repo: "00laboratories/00SChip8", ref: master,
+		include: func(f string) bool {
+			ext := strings.ToLower(path.Ext(f))
+
+			return strings.HasPrefix(f, "games/") && (ext == ".ch8" || ext == ".c8" || ext == ".c8x")
+		},
+	},
+	{
+		id: "alieninv8sion",
+		info: catalogue.SourceInfo{
+			Name: "Alien-Inv8sion (Timendus)", License: gpl3, Home: "https://github.com/Timendus/alien-inv8sion",
+		},
+		repo: "Timendus/alien-inv8sion", ref: mainBranch,
+		include: func(f string) bool { return f == "bin/alien-inv8sion.ch8" },
 	},
 }
 
@@ -108,6 +153,17 @@ var hostedArchive = archive{ //nolint:gochecknoglobals // read-only configuratio
 const hostedURLPrefix = "roms/hosted/"
 
 // locationURL is where a file of an archive can be downloaded.
+// addLocation adds loc to a ROM's locations, which the app tries in order.
+// Chippie's own copy goes first: it's served next to the app, so it works
+// whenever the app does. Others go last, in the order of archives.
+func addLocation(locs []catalogue.Location, loc catalogue.Location) []catalogue.Location {
+	if loc.Source == catalogue.HostedSource {
+		return append([]catalogue.Location{loc}, locs...)
+	}
+
+	return append(locs, loc)
+}
+
 func locationURL(t tree, file string) string {
 	if t.archive.id == catalogue.HostedSource {
 		return hostedURLPrefix + url.PathEscape(file)
@@ -127,10 +183,14 @@ func rawURL(repo, commit, file string) string {
 }
 
 // tree is the files of one archive at a commit, by path inside the repo.
+// If the repository is gone, there are no files: kept holds the archive's
+// URLs from the previous sources.json instead, by SHA-1.
 type tree struct {
 	archive archive
 	commit  string
 	files   map[string][]byte
+	gone    bool
+	kept    map[string]string
 }
 
 // sourceStats is one row of the coverage report.
@@ -139,6 +199,7 @@ type sourceStats struct {
 	unique  int
 	inDB    int
 	missing []string // files whose hash isn't in the database
+	gone    bool     // counts are of the kept entries, not the files
 }
 
 // result is everything generate produces (and, set by run, the upstream
@@ -174,40 +235,12 @@ func generate(db *catalogue.DB, trees []tree, generated string) result {
 
 	for _, t := range trees {
 		res.sources.Sources[t.archive.id] = t.archive.info
-		st := sourceStats{name: t.archive.info.Name}
-		seen := map[string]bool{}
 
-		for _, file := range sortedKeys(t.files) {
-			if !t.archive.include(file) {
-				continue
-			}
-
-			hash := sha1Hex(t.files[file])
-			if t.archive.id == "chip8archive" {
-				res.archiveHashes[strings.TrimSuffix(path.Base(file), path.Ext(file))] = hash
-			}
-
-			if seen[hash] {
-				continue
-			}
-
-			seen[hash] = true
-			all[hash] = true
-			st.unique++
-
-			if _, ok := db.ROM(hash); !ok {
-				st.missing = append(st.missing, file)
-
-				continue
-			}
-
-			st.inDB++
-
-			res.sources.ROMs[hash] = append(res.sources.ROMs[hash],
-				catalogue.Location{Source: t.archive.id, URL: locationURL(t, file)})
+		if t.gone {
+			res.stats = append(res.stats, keep(db, t, &res.sources, all))
+		} else {
+			res.stats = append(res.stats, hashTree(db, t, &res, all))
 		}
-
-		res.stats = append(res.stats, st)
 	}
 
 	res.allUnique = len(all)
@@ -221,7 +254,68 @@ func generate(db *catalogue.DB, trees []tree, generated string) result {
 	return res
 }
 
-func sortedKeys(m map[string][]byte) []string {
+// hashTree hashes an archive's ROMs and adds the database's to the
+// manifest, and every hash to all.
+func hashTree(db *catalogue.DB, t tree, res *result, all map[string]bool) sourceStats {
+	st := sourceStats{name: t.archive.info.Name}
+	seen := map[string]bool{}
+
+	for _, file := range sortedKeys(t.files) {
+		if !t.archive.include(file) {
+			continue
+		}
+
+		hash := sha1Hex(t.files[file])
+		if t.archive.id == "chip8archive" {
+			res.archiveHashes[strings.TrimSuffix(path.Base(file), path.Ext(file))] = hash
+		}
+
+		if seen[hash] {
+			continue
+		}
+
+		seen[hash] = true
+		all[hash] = true
+		st.unique++
+
+		if _, ok := db.ROM(hash); !ok {
+			st.missing = append(st.missing, file)
+
+			continue
+		}
+
+		st.inDB++
+
+		res.sources.ROMs[hash] = addLocation(res.sources.ROMs[hash],
+			catalogue.Location{Source: t.archive.id, URL: locationURL(t, file)})
+	}
+
+	return st
+}
+
+// keep adds a gone archive's kept locations to sources, for the ROMs the
+// database still has. The others are listed as missing, by URL.
+func keep(db *catalogue.DB, t tree, sources *catalogue.Sources, all map[string]bool) sourceStats {
+	st := sourceStats{name: t.archive.info.Name, gone: true}
+
+	for _, hash := range sortedKeys(t.kept) {
+		all[hash] = true
+		st.unique++
+
+		if _, ok := db.ROM(hash); !ok {
+			st.missing = append(st.missing, t.kept[hash])
+
+			continue
+		}
+
+		st.inDB++
+		sources.ROMs[hash] = addLocation(sources.ROMs[hash], catalogue.Location{Source: t.archive.id, URL: t.kept[hash]})
+	}
+
+	return st
+}
+
+func sortedKeys[V any](m map[string]V) []string {
 	keys := make([]string, 0, len(m))
 	for k := range m {
 		keys = append(keys, k)
@@ -238,14 +332,7 @@ func report(res result, db *catalogue.DB, conflicts []catalogue.Conflict) string
 
 	fmt.Fprintf(&b, "# ROM coverage\n\nGenerated %s by `cmd/catalogue-gen`.\n\n", res.sources.Generated)
 	fmt.Fprintf(&b, "chip-8-database: %d programs, %d ROMs.\n\n", res.upstream.programs, res.upstream.roms)
-	b.WriteString("| Source | Unique ROMs | In database | Missing |\n|---|---|---|---|\n")
-
-	for _, s := range res.stats {
-		fmt.Fprintf(&b, "| %s | %d | %d | %d |\n", s.name, s.unique, s.inDB, len(s.missing))
-	}
-
-	fmt.Fprintf(&b, "| **All combined** | **%d** | **%d** | **%d** |\n",
-		res.allUnique, res.allInDB, res.allUnique-res.allInDB)
+	writeSourceTable(&b, res)
 	fmt.Fprintf(&b, "\nDownloadable ROMs in the manifest: %d of %d in the database and Chippie's overlay.\n",
 		len(res.sources.ROMs), db.ROMCount())
 
@@ -290,6 +377,33 @@ func report(res result, db *catalogue.DB, conflicts []catalogue.Conflict) string
 	}
 
 	return b.String()
+}
+
+// writeSourceTable writes the report's table of sources, and a note if any
+// is gone.
+func writeSourceTable(b *strings.Builder, res result) {
+	b.WriteString("| Source | Unique ROMs | In database | Missing |\n|---|---|---|---|\n")
+
+	gone := false
+
+	for _, s := range res.stats {
+		name := s.name
+		if s.gone {
+			name += " **(gone†)**"
+			gone = true
+		}
+
+		fmt.Fprintf(b, "| %s | %d | %d | %d |\n", name, s.unique, s.inDB, len(s.missing))
+	}
+
+	fmt.Fprintf(b, "| **All combined** | **%d** | **%d** | **%d** |\n",
+		res.allUnique, res.allInDB, res.allUnique-res.allInDB)
+
+	if gone {
+		b.WriteString("\n† The repository returns 404, so its ROMs couldn't be downloaded and hashed. " +
+			"These are the entries kept from the previous `sources.json`; its ROMs that aren't in " +
+			"chip-8-database aren't known any more.\n")
+	}
 }
 
 // jsonMarshal encodes the manifest as written to sources.json.

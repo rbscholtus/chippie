@@ -219,17 +219,17 @@ chippie/
 │   │   ├── snapshot/           # chip-8-database, chip8Archive, sources.json (catalogue-gen)
 │   │   └── overlay.json        # Chippie's pending changes to chip-8-database (§10)
 │   ├── source/                 # generated master images (git-ignored)
-│   ├── tv/<skin>/              # one folder per TV skin, made by cmd/skin-gen (see §12)
-│   │   ├── recipe.json             # name and measurements in the master (hand-edited)
-│   │   ├── skin.json               # where everything is, at @3x (generated)
-│   │   ├── cabinet@{1,2,3}x.jpg  cabinet-mask@{1,2,3}x.png  backdrop.jpg
-│   │   └── channel  speed  volume  tint  power @{1,2,3}x.png
-│   └── LICENSES.md             # origin and licence of every asset
+│   └── tv/<skin>/              # one folder per TV skin, made by cmd/skin-gen (see §12)
+│       ├── recipe.json             # name and measurements in the master (hand-edited)
+│       ├── skin.json               # where everything is, at @3x (generated)
+│       ├── cabinet@{1,2,3}x.jpg  cabinet-mask@{1,2,3}x.png  backdrop.jpg
+│       └── channel  speed  volume  tint  power @{1,2,3}x.png
 ├── games/                      # Chippie's own games, in Octo (CC0); built into assets/roms/
 │   ├── README.md  LICENSE  package.json   # how to build; the pinned Octo assembler
 │   └── depot/                  # Depot (M9): depot.8o, its README, headless tests + goldens
 ├── third_party/
-│   └── chip8-test-suite/       # git submodule pinned to tag v4.2
+│   ├── chip8-test-suite/       # git submodule pinned to tag v4.2
+│   └── octojam-itch/           # temporary copy of the Octojam games, with credits (§9.1)
 ├── web/
 │   ├── page.html               # loader page (from the prototype); build.sh → web/dist/
 │   └── hosted-roms/            # 18 ROMs only on Zophar / David Winter's page (+ attribution)
@@ -250,6 +250,7 @@ chippie/
 ├── .github/dependabot.yml      # weekly dependency update PRs
 ├── .golangci.yml               # lint config
 ├── CONTRIBUTING.md
+├── CREDITS.md                  # origin and licence of everything that isn't Chippie's own code
 └── CLAUDE.md
 ```
 
@@ -469,13 +470,14 @@ are tuned so games feel right.
   frame is shown for 2 or 3 refreshes; the phosphor afterglow hides this. If
   it's ever noticeable, `ebiten.SetTPS(ebiten.SyncWithFPS)` can lock updates
   to the refresh when it's a multiple of ~60 Hz.
-- **Pausing:** the TV pauses when the tab is hidden, when it's switched off,
-  and while the library or settings are open. In the browser it keeps
-  running when the page is visible but another window has the focus:
-  `ebiten.IsFocused()` also asks `document.hasFocus()`, which iOS Safari
-  can report as false while the page is in front, and games stopped a few
-  seconds after they started (`platform.InFront`). Natively, it pauses
-  when the window loses focus.
+- **Pausing:** the TV pauses when the tab is hidden, while the library or
+  settings are open, and at the speed knob's bottom stop (or `\`, §11).
+  Switched off, it stops; switching on restarts the game (§11). In the
+  browser it keeps running when the page is visible but another window has
+  the focus: `ebiten.IsFocused()` also asks `document.hasFocus()`, which
+  iOS Safari can report as false while the page is in front, and games
+  stopped a few seconds after they started (`platform.InFront`). Natively,
+  it pauses when the window loses focus.
 
 ## 9. Game library
 
@@ -493,12 +495,17 @@ Every ROM in each source was hashed (SHA-1) and looked up in chip-8-database:
 | [David Winter's page](https://www.pong-story.com/chip8/) (`chp8_220.zip`, `loopz.zip`) | 40 | 40 | 0 | **No.** Zip-packed, no CORS. 6 are new; the rest match kripod. |
 | [mattmikolay/chip-8](https://github.com/mattmikolay/chip-8) (MIT) | 6 | 4 | 2 | Yes (GitHub raw, CORS `*`) |
 | Timendus [3d-viper-maze](https://github.com/Timendus/3d-viper-maze), [3d-vipr-maze](https://github.com/Timendus/3d-vipr-maze) (GPL-3.0) | 3 | 3 | 0 | Yes (GitHub raw, CORS `*`) |
-| Octojam 6–10 games from itch.io, via [maxisimonazzi/chip8-emulator](https://github.com/maxisimonazzi/chip8-emulator) (no licence) | 68 | 42 | 26 | Yes (GitHub raw, CORS `*`) |
+| Octojam 6–10 games from itch.io, via [maxisimonazzi/chip8-emulator](https://github.com/maxisimonazzi/chip8-emulator) (no licence) | 68 | 42 | 26 | **Gone** since 2026-11-24 (404; see ROADMAP). Was GitHub raw, CORS `*`. A temporary copy in Chippie's repository stands in |
+| Revival Studios' Chip-8 Program Pack (2011), via [00laboratories/00SChip8](https://github.com/00laboratories/00SChip8/tree/master/games) (no licence for the ROMs) | 177 | 141 | 36 | Yes (GitHub raw, CORS `*`) |
+| Timendus [alien-inv8sion](https://github.com/Timendus/alien-inv8sion) (GPL-3.0) | 1 | 1 | 0 | Yes (GitHub raw, CORS `*`) |
 | **All combined** | **~310** | **268** | **42** | |
 
 Added 2026-11-14: David Winter's page, the Octojam games and the three GitHub repositories, found
-by hashing candidate sources against the database. `docs/coverage.md` has the
-current numbers.
+by hashing candidate sources against the database. Added 2026-11-23 (and
+not in the totals above, which date from 2026-11-14): the Revival pack and
+Alien-Inv8sion, which made 19 more ROMs downloadable (329 of 585);
+ROADMAP's "Download sources" item has the other collections checked.
+`docs/coverage.md` has the current numbers.
 
 **Findings:**
 
@@ -508,10 +515,17 @@ current numbers.
 - **12 Super-CHIP ROMs exist only on Zophar.** They are ALIEN, ANT, BLINKY,
   CAR, FIELD, JOUST, PIPER, RACE, SPACEFIG, UBOAT and WORM3 from the SCHIP
   pack, plus KALEID from the CHIP-8 pack. The versions in kripod's repo are
-  different files. All 12 are in the database, and **we host these ourselves**
-  in `web/hosted-roms/`, with Zophar's attribution and `.DOC` files.
+  different files. All 12 are in the database. Zophar only offers them inside
+  zip packs, behind a redirect and without CORS, so the app can't download
+  them from there. That's why **we host these ourselves** in
+  `web/hosted-roms/`, with Zophar's attribution and `.DOC` files.
 - **6 more exist only on David Winter's page:** MINES, SQUARE, MAZE (his own
-  freeware), DRAGON1/DRAGON2 (Single Dragon) and LOOPZ. We host these too.
+  freeware), DRAGON1/DRAGON2 (Single Dragon) and LOOPZ. His page also only
+  offers them inside zip files, without CORS, so we host these too.
+- **The Revival pack has 17 of those 18 too** (all but KALEID), as the
+  same files; it came to light on 2026-11-23, through 00SChip8. Chippie's
+  hosted copies stay first in `sources.json` (`catalogue-gen` puts them
+  first), with 00SChip8 as a fallback.
 - **Octojam games on itch.io (2019–2023)** are only playable there as Octo
   HTML exports, with no CORS. A third-party repository
   ([maxisimonazzi/chip8-emulator](https://github.com/maxisimonazzi/chip8-emulator))
@@ -519,7 +533,14 @@ current numbers.
   kripod (no licence; each game belongs to its author), which adds 40
   playable ROMs. Its other 26 aren't in chip-8-database yet: candidates for
   M8. chip8Archive (also shown at beyondloom.com/octo) holds the earlier
-  jams.
+  jams. The repository has been private since 2026-11-24
+  ([ROADMAP](ROADMAP.md), "The Octojam source is gone"). Its owner sent the
+  ROMs, so until it's public again Chippie keeps a **temporary copy** in
+  `third_party/octojam-itch/` (with credits), linked as the source
+  `octojam-chippie` at a fixed commit and tried first. The `octojam-itch`
+  source stays in `catalogue-gen`, so the refresh keeps its entries as a
+  fallback and follows the repository again when it returns. Then remove
+  the copy and `octojam-chippie`.
 - **The 14 ROMs missing from the database** are `dinorun`, `mato8`, `mrworm`
   and `tick` (chip8Archive), `Guess (alt)` (same file as Zophar/c8games
   `GUESS`), `Rush Hour (alt)`, and 8 "hires" ROMs from kripod. Most of the
@@ -596,7 +617,11 @@ every URL it can be downloaded from:
   and caches them in IndexedDB. Anything wrong means the app keeps the
   snapshot.
 - **Weekly CI job:** refreshes the embedded snapshot and `sources.json`, and
-  opens a PR if anything changed.
+  opens a PR if anything changed. A ROM archive whose repository returns 404
+  (deleted or made private) doesn't fail it: `catalogue-gen` keeps that
+  archive's pin and its entries from the previous `sources.json`, marks it
+  in `docs/coverage.md` and the summary, and the workflow raises a warning.
+  Any other error, or a 404 for chip-8-database, still fails it.
 - **Second metadata source:** chip8Archive's own `programs.json` (colours,
   tickrate, quirk options for its 104 programs) is merged in. chip-8-database
   wins on conflicts. Conflicts are reported by `catalogue-gen` and are
@@ -608,13 +633,16 @@ every URL it can be downloaded from:
 chip-8-database, in the database's own format, each linked to the upstream PR
 that proposes it (or "pending"). It can add platforms (in `platforms.json`'s
 shape, checked like the database's, and only ids `chip8` knows), programs and
-ROMs, and change ROMs; platforms are added first, so ROMs can use them.
+ROMs, and change ROMs (title, authors, release, platforms, quirks,
+tickrate, rotation, the `keys` hint, which it replaces whole, and the ROM's
+own `description`); platforms are added first, so ROMs can use them.
 `catalogue` applies it on top of the snapshot and the runtime refresh;
 `catalogue-gen` applies it too, so its ROMs get download locations. Whatever
 upstream already has, an entry skips, and `catalogue-gen` deletes it from
 `overlay.json`, so the weekly refresh PR carries the cleanup (a change counts
-as done only when upstream has every field it sets; an addition, when upstream
-has its ROMs). The PR's summary lists the upstream PRs concerned: marking them
+as done only when upstream has every field it sets, a description word for
+word: if upstream rewords one, delete the entry by hand; an addition, when
+upstream has its ROMs). The PR's summary lists the upstream PRs concerned: marking them
 merged in [upstream/README.md](upstream/README.md) stays a manual step. The PR
 also regenerates `docs/coverage.md`; after editing `overlay.json` by hand, run
 `catalogue-gen` (or wait for the refresh) to regenerate it. The goal is an
@@ -634,9 +662,9 @@ light grey studio background that fills the page.
 
 | Control | Function | Keys |
 |---|---|---|
-| Power rocker | Off: the CRT collapses and the game pauses, the pilot lamp goes out. Any click, tap or key switches on again. | P |
+| Power rocker | Off: the CRT collapses and the emulator stops, the pilot lamp goes out. Any click, tap or key switches on again, and the game restarts from the beginning (reset, loaded again, run), like a console switched off and on. A game still downloading starts when it arrives. | P |
 | Channel dial (VHF, `U 2–13`, 13 click-stops) | Next/previous game in the library's current list (its search), skipping games that can't play yet. The OSD shows the game's channel number: its place in that list. | PageUp / PageDown |
-| Speed knob (UHF fine tuning) | Instructions per frame, the settings panel's speed steps; saved per ROM | `[` / `]` |
+| Speed knob (UHF fine tuning) | Instructions per frame, the settings panel's speed steps; saved per ROM. Below the slowest step, its last stop pauses: the machine stops (timers and sound too) and the OSD shows PAUSED until it resumes. A step up resumes at the game's speed. The pause isn't saved; starting a game, or switching on, resumes | `[` / `]`; `\` pauses or resumes without moving the speed |
 | Volume knob | Buzzer and XO-CHIP audio volume, 0 = mute; saved | `-` / `=` |
 | Tint knob | ROM colours → white → amber → green → Octo; saved per ROM | T |
 | "< ROM list" under the TV | Opens the game library; shown while the TV is off too, and a tap there switches on into the library | Esc |
@@ -671,8 +699,10 @@ light grey studio background that fills the page.
   device. Where space is tight the counts go, then SUPER-CHIP becomes SCHIP.
   The channel dial steps through the filtered list, so it then stays within
   one platform.
-- On wide screens a details pane beside the list: description, authors,
-  year, platform, and whether it plays offline or downloads.
+- On wide screens a details pane beside the list: description (the ROM's
+  own notes first, e.g. what this version changed or its controls, then the
+  program's), authors, year, platform, and whether it plays offline or
+  downloads.
 - **Picking a game closes the drawer**, shows "tuning in" static while it
   downloads, and starts it. (The prototype's list stayed open because it was
   a permanent panel.)
@@ -793,11 +823,16 @@ The prompts used for each cabinet, and tips for making new skins, are in
 - The default layout is the usual `1234/QWER/ASDF/ZXCV` → `123C/456D/789E/A0BF`.
 - Read in `Update` with `ebiten.IsKeyPressed` and passed to
   `machine.SetKey` before `RunFrame`.
-- If the database has a `keys` hint for a ROM, the remote highlights only
-  those keys, and extra keys work next to the usual layout: the arrow keys
-  press the hinted `up`/`down`/`left`/`right` keys, Space presses `a` and
-  Shift `b` (`input.Extras`). Hints for a second keypad (0x10 and up) and
-  player 2 get no extra keys. The keys line says which extras work, e.g.
+- If the database has a `keys` hint for a ROM, the line under the TV names
+  its keys ("Keys: ↑ W · ↓ S · A E"), then any other keys the game has read
+  ("· also F V"), so a hint never hides a key the game uses. Without a hint
+  it lists the keys read ("Keys it reads: …"). A game with a hint that reads
+  all 16 keys is scanning the keypad, which says nothing: then only the hint
+  shows (`input.AlsoRead`).
+- If a ROM has a `keys` hint, extra keys work next to the usual layout: the
+  arrow keys press the hinted `up`/`down`/`left`/`right` keys, Space presses
+  `a` and Shift `b` (`input.Extras`). Hints for a second keypad (0x10 and up)
+  and player 2 get no extra keys. The keys line says which extras work, e.g.
   "Keys: ↑ W · ↓ S · A E (or arrows, Space)".
 - `Fx0A` follows the original behaviour: it waits for a key to be pressed and
   then released. Timers keep counting down while it waits.
@@ -809,9 +844,8 @@ The prompts used for each cabinet, and tips for making new skins, are in
   keypad appears below the TV in portrait, or beside it in landscape.
 - Multi-touch is supported (`ebiten.AppendTouchIDs`), so two keys can be held
   at once.
-- Keys in the database's `keys` hint are lighter. Without a hint (or with
-  only second-keypad keys), the keys the game has checked so far are
-  lighter instead (`Machine.KeysRead`, as on the "Keys it reads" line):
+- Keys in the database's `keys` hint are lighter, and so are the other keys
+  the game has checked so far (`Machine.KeysRead`, as on the keys line):
   they light up as the game reads them, and stay lit until the ROM
   restarts. A game that only waits for any key lights none
   (`remoteLit` in `internal/app/game.go`). The `touchInputMode` hint (e.g. a
@@ -1115,7 +1149,9 @@ cd web/dist && python3 -m http.server 8080
   Pages doesn't serve pre-compressed files with `Content-Encoding`.
 - Inline `$(go env GOROOT)/lib/wasm/wasm_exec.js` into the loader page.
 - Copy the Timendus test ROMs (GPLv3), with their licence, into
-  `roms/test-suite/`, unmodified and separate from the WASM.
+  `roms/test-suite/`, unmodified and separate from the WASM. They're never
+  compiled in, so the BSD-3 app doesn't contain GPLv3 files; the CC0 bundled
+  games can be (M1–M4 plan, "Licence").
 - Copy the hosted ROMs, and each skin's TV art (`assets/tv/<skin>/`: `@1x/@2x/@3x` and the
   backdrop) into `tv/`.
 

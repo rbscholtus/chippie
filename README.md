@@ -1,7 +1,7 @@
 # Chippie
 
 A CHIP-8 emulator that runs in your browser, presented as a mid-1970s CRT
-television. Turn the channel dial to change games: around 300 CHIP-8,
+television. Turn the channel dial to change games: about 330 CHIP-8,
 SUPER-CHIP and XO-CHIP games and demos are downloaded straight from public
 archives, so you never have to find a ROM file yourself.
 
@@ -21,7 +21,7 @@ including the UI and the CRT shader, and compiled to WebAssembly.
   and screen rotation come from the community
   [chip-8-database](https://github.com/chip-8/chip-8-database). You can
   change any of them.
-- **A built-in library** of about 300 games, demos and test programs. Search
+- **A built-in library** of about 330 games, demos and test programs. Search
   it, filter it by platform, or load a ROM of your own.
 - **A 1970s TV**: three cabinets to choose from, working knobs, and a CRT
   shader with curvature, scanlines, bloom and phosphor afterglow (which also
@@ -49,9 +49,9 @@ Click or tap a knob to turn it one step, drag it, or use the mouse wheel.
 
 | Control | What it does | Key |
 |---|---|---|
-| Power switch | Switches the TV off and pauses the game; any key switches it on again | P |
+| Power switch | Switches the TV off and stops the game; any key switches it on again, and the game restarts, like a console switched off and on | P |
 | Channel dial | Next or previous game in the ROM list (following your search and filter) | PageUp / PageDown |
-| Fine-tuning knob | Emulation speed (instructions per frame), saved per game | `[` / `]` |
+| Fine-tuning knob | Emulation speed (instructions per frame), saved per game; its lowest stop pauses the game | `[` / `]`, and `\` pauses or resumes |
 | Volume knob | Volume; all the way down mutes | `-` / `=` |
 | Tint knob | The game's own colours, white, amber, green or Octo colours, saved per game | T |
 | "< ROM list" | The game library | Esc |
@@ -139,9 +139,10 @@ original home and checks it against the SHA-1 hash in chip-8-database.
 |---|---|
 | [chip8Archive](https://johnearnest.github.io/chip8Archive/) (John Earnest, Octojam games) | CC0 |
 | [kripod/chip8-roms](https://github.com/kripod/chip8-roms) | none stated; each game belongs to its author |
-| [Octojam games from itch.io](https://github.com/maxisimonazzi/chip8-emulator), via maxisimonazzi/chip8-emulator | none stated; each game belongs to its author |
+| [Octojam games from itch.io](https://github.com/maxisimonazzi/chip8-emulator), extracted by maxisimonazzi; for now [hosted by Chippie](third_party/octojam-itch/README.md) while that repository is private | none stated; each game belongs to its author |
+| [Revival Studios' Chip-8 Program Pack](https://github.com/00laboratories/00SChip8/tree/master/games) (2011), via 00laboratories/00SChip8: SuperChip games and demos | none stated; each game belongs to its author, and the pack may be freely distributed in its original form |
 | [Matthew Mikolay's CHIP-8 programs](https://github.com/mattmikolay/chip-8) | MIT |
-| Timendus's [CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite) and 3D mazes | GPL-3.0 |
+| Timendus's [CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite), 3D mazes and [Alien-Inv8sion](https://github.com/Timendus/alien-inv8sion) | GPL-3.0 |
 | 18 ROMs from [Zophar](https://www.zophar.net/pdroms/chip8.html) and [David Winter's page](https://www.pong-story.com/chip8/), hosted by Chippie because browsers can't download them there | public domain / freeware ([attribution](web/hosted-roms/README.md)) |
 
 A few CC0 games are built in, so there is something to play before anything
@@ -216,7 +217,7 @@ built, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
 Chippie is BSD 3-Clause licensed ([LICENSE](LICENSE)). Every bundled or
 hosted asset (ROMs, fonts, the AI-generated TV artwork) is listed with its
-origin and licence in [assets/LICENSES.md](assets/LICENSES.md).
+origin and licence in [CREDITS.md](CREDITS.md).
 
 Thanks to the chip-8-database maintainers, Timendus for the test suite, John
 Earnest for Octo and chip8Archive, and every author whose game you can play

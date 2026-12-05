@@ -24,7 +24,7 @@ M7 does not depend on M6, and M8 does not depend on M6.
 | M9 | Our own game | Depot (XO-CHIP, Octo) bundled and tested; arrow keys for ROMs with a `keys` hint; flag registers saved between sessions |
 | M10 | Hires CHIP-8 | The 64×64 COSMAC VIP mode implemented and tested; its 8 known ROMs in the library and playable ([plan](plans/M10-hires.md), [below](#hires-chip-8)) |
 
-M1–M10 are done; M1–M8 are deployed.
+M1–M10 are done and deployed.
 
 ## Platforms
 
@@ -79,11 +79,12 @@ To be settled while building, not before:
 **Ideas for the end of the project:**
 
 - **Follow up on the upstream submissions** ([upstream/](upstream/README.md);
-  `assets/catalogue/overlay.json`). Answer the maintainers'
-  questions on chip-8-database #29–#34 and chip8-test-suite #38. When
-  chip-8-database merges a PR, the weekly refresh lists its overlay entries
-  as done: delete them from `assets/catalogue/overlay.json`. If the test suite's
-  pictures are fixed, drop `cmd/golden-import`'s four pixel corrections.
+  `assets/catalogue/overlay.json`). Answer the maintainers' questions on
+  chip-8-database #29–#34 and #36 (keys hints and notes), and
+  chip8-test-suite #38. When chip-8-database merges a PR, the weekly
+  refresh lists its overlay entries as done: delete them from
+  `assets/catalogue/overlay.json`. If the test suite's pictures are fixed,
+  drop `cmd/golden-import`'s four pixel corrections.
 - **Upstream proposals, deferred until the maintainers react** (M8 items
   4–6): a standard "where to download" field in chip-8-database, with
   Chippie's `sources.json` as an example; asking where its ~230 unsourced
@@ -93,9 +94,80 @@ To be settled while building, not before:
   An issue there, after play-testing Chipcross and Piper.
 - **XO-CHIP scrolling reference pictures** for the test suite, which has
   none (Chippie generates its own).
+- **The Octojam source is gone** (found 2026-11-24).
+  [maxisimonazzi/chip8-emulator](https://github.com/maxisimonazzi/chip8-emulator)
+  returns 404: deleted or made private. The 68 Octojam games Chippie links
+  from its `roms/octojam` folder (pinned at `7a80535`) stay in the library
+  but no longer download, unless already cached; 66 have no other source.
+  `catalogue-gen` fails on it, so `docs/coverage.md` wasn't regenerated in
+  Chippie PR #39, and the weekly refresh fails from 2026-11-30. The owner
+  was emailed on 2026-11-25 (at the address in their public commits),
+  asking to make the repository public again or to put its `roms` folder
+  somewhere public; the owner of Chippie wants to wait a few days for a
+  reply. Then either point `octojam-itch` in `cmd/catalogue-gen` at the
+  new home, or remove the source and its games. Since Chippie PR #41,
+  `catalogue-gen` keeps a gone source's entries from the last snapshot, so
+  the refresh works again (with a warning). On 2026-12-04 the owner
+  replied: he made it private because secrets leaked into its history, and
+  will make it public again, with the ROMs, after rewriting that history.
+  Meanwhile he sent the ROMs, which Chippie now hosts temporarily in
+  `third_party/octojam-itch/` (source `octojam-chippie`, DESIGN §9.1).
+  **To do when the repository is public again:** check the refresh found
+  its new commit and that the 68 ROMs still match, then delete
+  `third_party/octojam-itch/`, the `octojam-chippie` archive in
+  `cmd/catalogue-gen` and its pin, and regenerate.
 - **One entry per program in the library.** Programs with several ROMs
   (e.g. Guess the Number) are listed once per ROM, which adds near-identical
   rows. List the database's first ROM only, and offer the others in Settings.
+
+- **Download sources for the games the library leaves out** (checked
+  2026-11-23). Of chip-8-database's 585 ROMs, Chippie could download 310.
+  The library left out the other 275, which had no known source: 172
+  CHIP-8, 53 SUPER-CHIP, 42 XO-CHIP and 7 modern CHIP-8 ROMs. Other
+  emulators' built-in ROMs and the Octojams have 23 of them, maybe 24; the
+  first 19 are done (329 downloadable now), the rest are open:
+  - [00SChip8](https://github.com/00laboratories/00SChip8/tree/master/games)'s
+    `games/` is Revival Studios' whole Chip-8 Program Pack (RS-C8000,
+    2011); kripod and dmatlack carry only its CHIP-8 half. It adds the
+    pack's 17 SuperChip games and demos (Revival's Climax Slideshow, Super
+    Trip8 Demo and Super Astro Dodge, Hap's Sokoban and Loopz, SuperWorm
+    V4, Laser, Matches…) and the 00Schip8 Life demo. **Done 2026-11-23**:
+    a `catalogue-gen` archive that only links, as with kripod (no licence
+    for the ROMs).
+  - [Timendus/alien-inv8sion](https://github.com/Timendus/alien-inv8sion)
+    (GPL-3.0, Octojam 8): Alien-Inv8sion (XO-CHIP), as
+    `bin/alien-inv8sion.ch8`. **Done 2026-11-23**: an archive like 3D
+    Viper Maze's.
+  - Octojams 6–10 on itch.io ([Octojam 10](https://itch.io/jam/octojam-10/entries),
+    86 entries in all): every other entry is playable already. Dump Trump
+    (Micheal Wales, [Octojam 6](https://itch.io/jam/octojam-6/entries)) is
+    only a "name your own price" download. Fetch it with an itch.io API key
+    ([itch-dl](https://github.com/DragoonAethis/itch-dl)). Browsers can't
+    download from itch.io, so it needs another home: ask the author, e.g.
+    to add it to chip8Archive.
+  - [Octo](https://johnearnest.github.io/Octo/)'s Examples
+    ([examples/](https://github.com/JohnEarnest/Octo/tree/gh-pages/examples),
+    MIT): Deep8, F8Z and Snow Daze, as source only. Assemble them with the
+    pinned Octo (`scripts/build-games.sh`); if the SHA-1s match
+    chip-8-database's, host them like `web/hosted-roms/`.
+  - [binji/raw-wasm](https://github.com/binji/raw-wasm/tree/main/chip8)
+    (MIT): chip-8-database's "Black Lives Matter demo" (Ben Smith, 2020);
+    the 365 bytes in its `index.html` match. Host them.
+
+  Nothing new in [taniarascia/chip8](https://github.com/taniarascia/chip8),
+  [dmatlack/chip8](https://github.com/dmatlack/chip8),
+  [dustinbowers/rust-chip8](https://github.com/dustinbowers/rust-chip8)
+  (its Alien-Inv8sion is Timendus' file),
+  [David Winter's CHIP8 2.2.0](https://www.pong-story.com/chip8/chp8_220.zip)
+  (its SUPER-CHIP games are those we host),
+  [ticalc's chiplib](https://www.ticalc.org/archives/files/fileinfo/74/7492.html)
+  (the same games for the TI-92), or
+  [Cadmium](https://chip8.gulrak.net/cadmium/)'s Library (metadata for the
+  user's own files, without ROMs; it knows the same 275, and 543 ROMs
+  chip-8-database doesn't, mostly ETI-660, VIP machine code, MEGA-CHIP and
+  CHIP-8X). The original Revival pack (`chip8.com/downloads/Chip-8
+  Pack.zip`, "freely distributed in its original form") survives in the
+  [Internet Archive](http://web.archive.org/web/20160514030144/http://chip8.com/downloads/Chip-8%20Pack.zip).
 
 - **Second-keypad hints.** Arrow keys, Space and Shift for games with a
   `keys` hint were done in M9 (DESIGN §13). Hints with 0x10 added mean a
