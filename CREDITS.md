@@ -1,9 +1,17 @@
 # Credits
 
-Where everything in Chippie that isn't its own code comes from, and its
-licence: every file in `assets/`, every file shipped next to the app, and the
-ROMs in `third_party/` (CONTRIBUTING.md, "Assets"). Chippie's own code is
-covered by [LICENSE](LICENSE).
+Chippie's own code is covered by [LICENSE](LICENSE). This file is about
+everything else: the games, artwork, fonts and data that Chippie uses but
+didn't write.
+
+For each of them, it says where it came from and under which licence it may
+be used. That includes:
+
+- every file in `assets/`, such as the bundled games and the TV artwork;
+- every file shipped next to the app, such as the test ROMs and the hosted ROMs;
+- the ROMs kept in `third_party/`.
+
+New assets must be added here too (CONTRIBUTING.md, "Assets").
 
 ## Bundled ROMs (`assets/roms/`, compiled into the app)
 
