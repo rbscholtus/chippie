@@ -1,7 +1,7 @@
 # Chippie
 
 A CHIP-8 emulator that runs in your browser, presented as a mid-1970s CRT
-television. Turn the channel dial to change games: around 300 CHIP-8,
+television. Turn the channel dial to change games: about 330 CHIP-8,
 SUPER-CHIP and XO-CHIP games and demos are downloaded straight from public
 archives, so you never have to find a ROM file yourself.
 
@@ -21,7 +21,7 @@ including the UI and the CRT shader, and compiled to WebAssembly.
   and screen rotation come from the community
   [chip-8-database](https://github.com/chip-8/chip-8-database). You can
   change any of them.
-- **A built-in library** of about 300 games, demos and test programs. Search
+- **A built-in library** of about 330 games, demos and test programs. Search
   it, filter it by platform, or load a ROM of your own.
 - **A 1970s TV**: three cabinets to choose from, working knobs, and a CRT
   shader with curvature, scanlines, bloom and phosphor afterglow (which also
@@ -209,7 +209,7 @@ built, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
 Chippie is BSD 3-Clause licensed ([LICENSE](LICENSE)). Every bundled or
 hosted asset (ROMs, fonts, the AI-generated TV artwork) is listed with its
-origin and licence in [assets/LICENSES.md](assets/LICENSES.md).
+origin and licence in [CREDITS.md](CREDITS.md).
 
 Thanks to the chip-8-database maintainers, Timendus for the test suite, John
 Earnest for Octo and chip8Archive, and every author whose game you can play

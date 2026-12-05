@@ -219,14 +219,14 @@ chippie/
 │   │   ├── snapshot/           # chip-8-database, chip8Archive, sources.json (catalogue-gen)
 │   │   └── overlay.json        # Chippie's pending changes to chip-8-database (§10)
 │   ├── source/                 # generated master images (git-ignored)
-│   ├── tv/<skin>/              # one folder per TV skin, made by cmd/skin-gen (see §12)
-│   │   ├── recipe.json             # name and measurements in the master (hand-edited)
-│   │   ├── skin.json               # where everything is, at @3x (generated)
-│   │   ├── cabinet@{1,2,3}x.jpg  cabinet-mask@{1,2,3}x.png  backdrop.jpg
-│   │   └── channel  speed  volume  tint  power @{1,2,3}x.png
-│   └── LICENSES.md             # origin and licence of every asset
+│   └── tv/<skin>/              # one folder per TV skin, made by cmd/skin-gen (see §12)
+│       ├── recipe.json             # name and measurements in the master (hand-edited)
+│       ├── skin.json               # where everything is, at @3x (generated)
+│       ├── cabinet@{1,2,3}x.jpg  cabinet-mask@{1,2,3}x.png  backdrop.jpg
+│       └── channel  speed  volume  tint  power @{1,2,3}x.png
 ├── third_party/
-│   └── chip8-test-suite/       # git submodule pinned to tag v4.2
+│   ├── chip8-test-suite/       # git submodule pinned to tag v4.2
+│   └── octojam-itch/           # temporary copy of the Octojam games, with credits (§9.1)
 ├── web/
 │   ├── page.html               # loader page (from the prototype); build.sh → web/dist/
 │   └── hosted-roms/            # 18 ROMs only on Zophar / David Winter's page (+ attribution)
@@ -246,6 +246,7 @@ chippie/
 ├── .github/dependabot.yml      # weekly dependency update PRs
 ├── .golangci.yml               # lint config
 ├── CONTRIBUTING.md
+├── CREDITS.md                  # origin and licence of everything that isn't Chippie's own code
 └── CLAUDE.md
 ```
 
@@ -510,10 +511,13 @@ ROADMAP's "Download sources" item has the other collections checked.
 - **12 Super-CHIP ROMs exist only on Zophar.** They are ALIEN, ANT, BLINKY,
   CAR, FIELD, JOUST, PIPER, RACE, SPACEFIG, UBOAT and WORM3 from the SCHIP
   pack, plus KALEID from the CHIP-8 pack. The versions in kripod's repo are
-  different files. All 12 are in the database, and **we host these ourselves**
-  in `web/hosted-roms/`, with Zophar's attribution and `.DOC` files.
+  different files. All 12 are in the database. Zophar only offers them inside
+  zip packs, behind a redirect and without CORS, so the app can't download
+  them from there. That's why **we host these ourselves** in
+  `web/hosted-roms/`, with Zophar's attribution and `.DOC` files.
 - **6 more exist only on David Winter's page:** MINES, SQUARE, MAZE (his own
-  freeware), DRAGON1/DRAGON2 (Single Dragon) and LOOPZ. We host these too.
+  freeware), DRAGON1/DRAGON2 (Single Dragon) and LOOPZ. His page also only
+  offers them inside zip files, without CORS, so we host these too.
 - **The Revival pack has 17 of those 18 too** (all but KALEID), as the
   same files; it came to light on 2026-11-23, through 00SChip8. Chippie's
   hosted copies stay first in `sources.json` (`catalogue-gen` puts them
@@ -1108,7 +1112,9 @@ cd web/dist && python3 -m http.server 8080
   Pages doesn't serve pre-compressed files with `Content-Encoding`.
 - Inline `$(go env GOROOT)/lib/wasm/wasm_exec.js` into the loader page.
 - Copy the Timendus test ROMs (GPLv3), with their licence, into
-  `roms/test-suite/`, unmodified and separate from the WASM.
+  `roms/test-suite/`, unmodified and separate from the WASM. They're never
+  compiled in, so the BSD-3 app doesn't contain GPLv3 files; the CC0 bundled
+  games can be (M1–M4 plan, "Licence").
 - Copy the hosted ROMs, and each skin's TV art (`assets/tv/<skin>/`: `@1x/@2x/@3x` and the
   backdrop) into `tv/`.
 

@@ -1,7 +1,17 @@
-# Asset origins and licences
+# Credits
 
-Every file in `assets/`, and every file shipped next to the app, is listed
-here with where it came from and its licence (CONTRIBUTING.md, "Assets").
+Chippie's own code is covered by [LICENSE](LICENSE). This file is about
+everything else: the games, artwork, fonts and data that Chippie uses but
+didn't write.
+
+For each of them, it says where it came from and under which licence it may
+be used. That includes:
+
+- every file in `assets/`, such as the bundled games and the TV artwork;
+- every file shipped next to the app, such as the test ROMs and the hosted ROMs;
+- the ROMs kept in `third_party/`.
+
+New assets must be added here too (CONTRIBUTING.md, "Assets").
 
 ## Bundled ROMs (`assets/roms/`, compiled into the app)
 
@@ -79,14 +89,27 @@ its own code, not these images.
 
 The test ROMs from [Timendus/chip8-test-suite](https://github.com/Timendus/chip8-test-suite)
 (tag `v4.2`) are licensed under **GPLv3**. They are not compiled into
-`chippie.wasm`. The build copies them, unmodified, with the suite's `LICENSE`
+`chippie.wasm`, so that the app, which is BSD-3, contains no GPLv3 files. The build copies them, unmodified, with the suite's `LICENSE`
 and a link to its source, into `roms/test-suite/` next to the app, and the app
 fetches them at runtime. Native builds read them from
 `third_party/chip8-test-suite/bin/`.
 
 ## Hosted ROMs (`web/hosted-roms/`, shipped separately, not compiled in)
 
-Eighteen ROMs that no browser-reachable archive carries, unmodified:
+Chippie hosts 18 ROMs itself, unmodified, as files next to the app.
+
+They come from two websites, listed below. Both only offer them inside zip
+files, and neither allows other websites to download from them (no CORS).
+So the app can't fetch these ROMs from those websites. When Chippie started
+hosting them, no other source the app can download from had them.
+
+Since 2026-11-23, 17 of them (all but KALEID) can also be downloaded from
+[00laboratories/00SChip8](https://github.com/00laboratories/00SChip8), which
+includes Revival Studios' Chip-8 Program Pack. The app still tries Chippie's
+copies first, because they're served from the same place as the app, and
+falls back to 00SChip8. KALEID is only available from Chippie.
+
+The 18 ROMs:
 
 - From [Zophar's Domain CHIP-8 public-domain packs](https://www.zophar.net/pdroms/chip8.html):
   ALIEN, ANT, BLINKY, CAR, FIELD, JOUST, PIPER, RACE, SPACEFIG, UBOAT, WORM3
@@ -97,6 +120,24 @@ Eighteen ROMs that no browser-reachable archive carries, unmodified:
 
 Credit belongs to their authors. The build copies them, with `web/hosted-roms/README.md` and the
 authors' `.DOC` notes, into `roms/hosted/` next to the app.
+
+## Octojam games (`third_party/octojam-itch/`, temporary, not compiled in or shipped)
+
+68 games from the Octojam 6–10 game jams (2019–2023) on itch.io, unmodified.
+itch.io only offers them as Octo HTML exports, which browsers can't download
+from (no CORS). Maxi ([maxisimonazzi](https://github.com/maxisimonazzi))
+extracted the ROMs for [maxisimonazzi/chip8-emulator](https://github.com/maxisimonazzi/chip8-emulator).
+That repository has been private since 2026-11-24, and he sent the ROMs so
+that Chippie can keep playing them until it's public again. The games were
+made with [Octo](https://github.com/JohnEarnest/Octo), John Earnest's CHIP-8
+IDE, for the Octojam he runs.
+
+They have **no licence**: each game belongs to its authors, who are listed
+with each game's itch.io page in `third_party/octojam-itch/README.md`. These
+copies aren't covered by Chippie's licence, and an author can ask for theirs
+to be removed. The build doesn't copy them. The app downloads them from
+GitHub at a pinned commit, like the archives below. This copy goes once
+Maxi's repository is public again (ROADMAP, "The Octojam source is gone").
 
 ## Fonts
 
@@ -120,6 +161,4 @@ and the Octojam games that maxisimonazzi/chip8-emulator extracted from
 itch.io; the pack's and the Octojam games carry no licence and belong to
 their authors) at pinned commits and cached in the browser, apart from the
 hosted ROMs above. While maxisimonazzi/chip8-emulator is private, the
-Octojam games are downloaded from a temporary copy in this repository,
-`third_party/octojam-itch/`, whose README credits each game's authors,
-Maxi (who extracted them) and John Earnest (Octo and the Octojam).
+Octojam games come from the temporary copy above.
