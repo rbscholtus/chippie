@@ -1112,7 +1112,9 @@ cd web/dist && python3 -m http.server 8080
   Pages doesn't serve pre-compressed files with `Content-Encoding`.
 - Inline `$(go env GOROOT)/lib/wasm/wasm_exec.js` into the loader page.
 - Copy the Timendus test ROMs (GPLv3), with their licence, into
-  `roms/test-suite/`, unmodified and separate from the WASM.
+  `roms/test-suite/`, unmodified and separate from the WASM. They're never
+  compiled in, so the BSD-3 app doesn't contain GPLv3 files; the CC0 bundled
+  games can be (M1–M4 plan, "Licence").
 - Copy the hosted ROMs, and each skin's TV art (`assets/tv/<skin>/`: `@1x/@2x/@3x` and the
   backdrop) into `tv/`.
 

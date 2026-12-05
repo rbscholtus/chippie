@@ -81,7 +81,7 @@ its own code, not these images.
 
 The test ROMs from [Timendus/chip8-test-suite](https://github.com/Timendus/chip8-test-suite)
 (tag `v4.2`) are licensed under **GPLv3**. They are not compiled into
-`chippie.wasm`. The build copies them, unmodified, with the suite's `LICENSE`
+`chippie.wasm`, so that the app, which is BSD-3, contains no GPLv3 files. The build copies them, unmodified, with the suite's `LICENSE`
 and a link to its source, into `roms/test-suite/` next to the app, and the app
 fetches them at runtime. Native builds read them from
 `third_party/chip8-test-suite/bin/`.
