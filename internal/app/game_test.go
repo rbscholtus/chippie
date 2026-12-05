@@ -278,20 +278,25 @@ func TestShouldRun(t *testing.T) {
 
 	tests := []struct {
 		s               state
+		power           float32
 		inFront, halted bool
 		want            bool
 	}{
-		{stateRunning, true, false, true},
-		{stateRunning, false, false, false}, // tab hidden (natively: window unfocused)
-		{stateRunning, true, true, false},   // halted on an error
-		{statePicker, true, false, false},   // picker open: paused
-		{stateLoading, true, false, false},
-		{stateOff, true, false, false},
+		{stateRunning, 1, true, false, true},
+		{stateRunning, startPower, true, false, true},              // just visible enough
+		{stateRunning, startPower - powerStep, true, false, false}, // still warming up
+		{stateRunning, 0, true, false, false},                      // just switched on
+		{stateRunning, 1, false, false, false},                     // tab hidden (natively: window unfocused)
+		{stateRunning, 1, true, true, false},                       // halted on an error
+		{statePicker, 1, true, false, false},                       // picker open: paused
+		{stateLoading, 1, true, false, false},
+		{stateOff, 1, true, false, false},
 	}
 
 	for _, tt := range tests {
-		if got := shouldRun(tt.s, tt.inFront, tt.halted); got != tt.want {
-			t.Errorf("shouldRun(%d, inFront=%v, halted=%v) = %v", tt.s, tt.inFront, tt.halted, got)
+		if got := shouldRun(tt.s, tt.power, tt.inFront, tt.halted); got != tt.want {
+			t.Errorf("shouldRun(%d, power=%v, inFront=%v, halted=%v) = %v",
+				tt.s, tt.power, tt.inFront, tt.halted, got)
 		}
 	}
 }

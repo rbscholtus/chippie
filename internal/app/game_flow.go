@@ -193,7 +193,7 @@ func (g *Game) saveOverrides(p chip8.Profile) {
 
 // runFrame runs one emulated frame, unless the game should pause.
 func (g *Game) runFrame() {
-	if g.paused || !shouldRun(g.state, platform.InFront(ebiten.IsFocused()), g.machine.Halted()) {
+	if g.paused || !shouldRun(g.state, g.power, platform.InFront(ebiten.IsFocused()), g.machine.Halted()) {
 		input.Release(g.machine)
 		g.sound.SetBuzzer(false)
 
@@ -702,7 +702,8 @@ func (g *Game) reloadSkin() {
 }
 
 // switchOn switches the TV on. Like a console switched off and on, the
-// machine restarts: the game it had starts again from the beginning. A
+// machine restarts: the game it had starts again from the beginning, once
+// the picture has warmed up enough to be seen (shouldRun). A
 // game still downloading starts when it arrives; without a game, the
 // library opens.
 func (g *Game) switchOn() {

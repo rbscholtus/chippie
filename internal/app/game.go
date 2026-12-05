@@ -40,6 +40,12 @@ const (
 // warm up, like a 1970s "instant-on" set (docs/crt-shader.md).
 const powerStep = 1.0 / 150
 
+// startPower is how far the picture must have warmed up before the game
+// runs: about a third bright, 1.5 seconds after switching on. Games that
+// start at once (e.g. No Internet) would otherwise be lost before they can
+// be seen.
+const startPower = 0.6
+
 // Switch-off timing, in updates (60 a second). The sweep dies almost at once,
 // so the picture collapses in a few frames; the spot of the still-hot cathode
 // then fades over about two seconds (docs/crt-shader.md).
@@ -321,10 +327,10 @@ func (g *Game) Update() error {
 }
 
 // shouldRun reports whether the emulator runs this tick: only while a ROM
-// runs, the app is in front (platform.InFront) and the machine hasn't
-// halted.
-func shouldRun(s state, inFront, halted bool) bool {
-	return s == stateRunning && inFront && !halted
+// runs, the picture has warmed up enough to be seen (power, startPower),
+// the app is in front (platform.InFront) and the machine hasn't halted.
+func shouldRun(s state, power float32, inFront, halted bool) bool {
+	return s == stateRunning && power >= startPower && inFront && !halted
 }
 
 // Layout returns the real pixel size (outside size × device scale), so the
