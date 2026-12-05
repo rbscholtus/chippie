@@ -88,8 +88,20 @@ fetches them at runtime. Native builds read them from
 
 ## Hosted ROMs (`web/hosted-roms/`, shipped separately, not compiled in)
 
-Eighteen ROMs, unmodified. Their sources only offer them inside zip files,
-without CORS, so the app can't download them from there:
+Chippie hosts 18 ROMs itself, unmodified, as files next to the app.
+
+They come from two websites, listed below. Both only offer them inside zip
+files, and neither allows other websites to download from them (no CORS).
+So the app can't fetch these ROMs from those websites. When Chippie started
+hosting them, no other source the app can download from had them.
+
+Since 2026-11-23, 17 of them (all but KALEID) can also be downloaded from
+[00laboratories/00SChip8](https://github.com/00laboratories/00SChip8), which
+includes Revival Studios' Chip-8 Program Pack. The app still tries Chippie's
+copies first, because they're served from the same place as the app, and
+falls back to 00SChip8. KALEID is only available from Chippie.
+
+The 18 ROMs:
 
 - From [Zophar's Domain CHIP-8 public-domain packs](https://www.zophar.net/pdroms/chip8.html):
   ALIEN, ANT, BLINKY, CAR, FIELD, JOUST, PIPER, RACE, SPACEFIG, UBOAT, WORM3
