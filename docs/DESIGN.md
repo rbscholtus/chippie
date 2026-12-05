@@ -219,14 +219,14 @@ chippie/
 │   │   ├── snapshot/           # chip-8-database, chip8Archive, sources.json (catalogue-gen)
 │   │   └── overlay.json        # Chippie's pending changes to chip-8-database (§10)
 │   ├── source/                 # generated master images (git-ignored)
-│   ├── tv/<skin>/              # one folder per TV skin, made by cmd/skin-gen (see §12)
-│   │   ├── recipe.json             # name and measurements in the master (hand-edited)
-│   │   ├── skin.json               # where everything is, at @3x (generated)
-│   │   ├── cabinet@{1,2,3}x.jpg  cabinet-mask@{1,2,3}x.png  backdrop.jpg
-│   │   └── channel  speed  volume  tint  power @{1,2,3}x.png
-│   └── LICENSES.md             # origin and licence of every asset
+│   └── tv/<skin>/              # one folder per TV skin, made by cmd/skin-gen (see §12)
+│       ├── recipe.json             # name and measurements in the master (hand-edited)
+│       ├── skin.json               # where everything is, at @3x (generated)
+│       ├── cabinet@{1,2,3}x.jpg  cabinet-mask@{1,2,3}x.png  backdrop.jpg
+│       └── channel  speed  volume  tint  power @{1,2,3}x.png
 ├── third_party/
-│   └── chip8-test-suite/       # git submodule pinned to tag v4.2
+│   ├── chip8-test-suite/       # git submodule pinned to tag v4.2
+│   └── octojam-itch/           # temporary copy of the Octojam games, with credits (§9.1)
 ├── web/
 │   ├── page.html               # loader page (from the prototype); build.sh → web/dist/
 │   └── hosted-roms/            # 18 ROMs only on Zophar / David Winter's page (+ attribution)
@@ -246,6 +246,7 @@ chippie/
 ├── .github/dependabot.yml      # weekly dependency update PRs
 ├── .golangci.yml               # lint config
 ├── CONTRIBUTING.md
+├── CREDITS.md                  # origin and licence of everything that isn't Chippie's own code
 └── CLAUDE.md
 ```
 

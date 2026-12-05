@@ -1,7 +1,7 @@
 // Package assets embeds the files compiled into the app: the bundled ROMs,
 // each TV skin's skin.json, and the catalogue's data. The TV images
 // themselves are fetched at runtime (DESIGN §12.2), so they don't grow the
-// WASM. Every file's origin and licence is recorded in LICENSES.md. This is
+// WASM. Every file's origin and licence is recorded in CREDITS.md. This is
 // the one package outside cmd/ and internal/: go:embed only reaches files
 // at or below its package's folder.
 package assets

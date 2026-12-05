@@ -209,7 +209,7 @@ built, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
 Chippie is BSD 3-Clause licensed ([LICENSE](LICENSE)). Every bundled or
 hosted asset (ROMs, fonts, the AI-generated TV artwork) is listed with its
-origin and licence in [assets/LICENSES.md](assets/LICENSES.md).
+origin and licence in [CREDITS.md](CREDITS.md).
 
 Thanks to the chip-8-database maintainers, Timendus for the test suite, John
 Earnest for Octo and chip8Archive, and every author whose game you can play

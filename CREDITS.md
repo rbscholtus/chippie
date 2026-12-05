@@ -1,7 +1,9 @@
-# Asset origins and licences
+# Credits
 
-Every file in `assets/`, and every file shipped next to the app, is listed
-here with where it came from and its licence (CONTRIBUTING.md, "Assets").
+Where everything in Chippie that isn't its own code comes from, and its
+licence: every file in `assets/`, every file shipped next to the app, and the
+ROMs in `third_party/` (CONTRIBUTING.md, "Assets"). Chippie's own code is
+covered by [LICENSE](LICENSE).
 
 ## Bundled ROMs (`assets/roms/`, compiled into the app)
 
