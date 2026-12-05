@@ -1,6 +1,6 @@
 # ROM coverage
 
-Generated 2026-11-22T20:40:16Z by `cmd/catalogue-gen`.
+Generated 2026-12-05T15:03:30Z by `cmd/catalogue-gen`.
 
 chip-8-database: 521 programs, 585 ROMs.
 
@@ -12,6 +12,7 @@ chip-8-database: 521 programs, 585 ROMs.
 | Matthew Mikolay's CHIP-8 programs | 6 | 6 | 0 |
 | 3D Viper Maze (Timendus) | 1 | 1 | 0 |
 | 3D VIP'r Maze (Timendus) | 2 | 2 | 0 |
+| Octojam games from itch.io (extracted by maxisimonazzi; temporary copy hosted by Chippie) | 68 | 68 | 0 |
 | Octojam games from itch.io (via maxisimonazzi/chip8-emulator) **(gone†)** | 68 | 68 | 0 |
 | Revival Studios' Chip-8 Program Pack (via 00laboratories/00SChip8) | 177 | 141 | 36 |
 | Alien-Inv8sion (Timendus) | 1 | 1 | 0 |

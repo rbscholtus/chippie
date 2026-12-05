@@ -119,4 +119,7 @@ repository (MIT), Revival Studios' Chip-8 Program Pack as 00SChip8 ships it,
 and the Octojam games that maxisimonazzi/chip8-emulator extracted from
 itch.io; the pack's and the Octojam games carry no licence and belong to
 their authors) at pinned commits and cached in the browser, apart from the
-hosted ROMs above.
+hosted ROMs above. While maxisimonazzi/chip8-emulator is private, the
+Octojam games are downloaded from a temporary copy in this repository,
+`third_party/octojam-itch/`, whose README credits each game's authors,
+Maxi (who extracted them) and John Earnest (Octo and the Octojam).
