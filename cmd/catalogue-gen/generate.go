@@ -77,9 +77,27 @@ var archives = []archive{ //nolint:gochecknoglobals // read-only configuration
 		include: func(f string) bool { return strings.HasPrefix(f, "bin/") && strings.HasSuffix(f, ".ch8") },
 	},
 	{
+		// TEMPORARY: Chippie's copy of octojam-itch's ROMs (below), which
+		// its owner sent while his repository is private. Pinned to the
+		// commit that added them, so -update-pins never moves it. Listed
+		// first so the app tries it first. Remove it, and the folder, once
+		// octojam-itch is back (DESIGN §9.1).
+		id: "octojam-chippie",
+		info: catalogue.SourceInfo{
+			Name: "Octojam games from itch.io (extracted by maxisimonazzi; temporary copy hosted by Chippie)",
+			Home: "https://github.com/rbscholtus/chippie/tree/main/third_party/octojam-itch",
+		},
+		repo: "rbscholtus/chippie", ref: "67d026f00f98557822dea0dd15ac7eaa4e186dcd",
+		include: func(f string) bool {
+			return strings.HasPrefix(f, "third_party/octojam-itch/") && strings.HasSuffix(f, ".ch8")
+		},
+	},
+	{
 		// Octojam 6-10 entries, extracted from their itch.io pages (which
 		// browsers can't download from). No licence: each game's belongs
-		// to its author. We only link, as with kripod.
+		// to its author. We only link, as with kripod. Private since
+		// 2026-11-24, so catalogue-gen keeps its last entries (a fallback
+		// after octojam-chippie) until it's public again.
 		id: "octojam-itch",
 		info: catalogue.SourceInfo{
 			Name: "Octojam games from itch.io (via maxisimonazzi/chip8-emulator)",

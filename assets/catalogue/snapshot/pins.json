@@ -8,5 +8,6 @@
   "chip-8/chip-8-database": "6952c3f7441c8dbbdb3cd6e2383a1f4a85cd57cc",
   "kripod/chip8-roms": "c723a9ed1205a215c5b1e45e994eb54acc243c9e",
   "mattmikolay/chip-8": "fb6f4463537e79d9e64068559176c818e561062e",
-  "maxisimonazzi/chip8-emulator": "7a805355bad0c0a8ca26caf74c17a9a968e04f5a"
+  "maxisimonazzi/chip8-emulator": "7a805355bad0c0a8ca26caf74c17a9a968e04f5a",
+  "rbscholtus/chippie": "67d026f00f98557822dea0dd15ac7eaa4e186dcd"
 }

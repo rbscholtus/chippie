@@ -106,8 +106,15 @@ To be settled while building, not before:
   reply. Then either point `octojam-itch` in `cmd/catalogue-gen` at the
   new home, or remove the source and its games. Since Chippie PR #41,
   `catalogue-gen` keeps a gone source's entries from the last snapshot, so
-  the refresh works again (with a warning). Still 404 and no reply on
-  2026-12-03: remove the source if that holds.
+  the refresh works again (with a warning). On 2026-12-04 the owner
+  replied: he made it private because secrets leaked into its history, and
+  will make it public again, with the ROMs, after rewriting that history.
+  Meanwhile he sent the ROMs, which Chippie now hosts temporarily in
+  `third_party/octojam-itch/` (source `octojam-chippie`, DESIGN §9.1).
+  **To do when the repository is public again:** check the refresh found
+  its new commit and that the 68 ROMs still match, then delete
+  `third_party/octojam-itch/`, the `octojam-chippie` archive in
+  `cmd/catalogue-gen` and its pin, and regenerate.
 - **One entry per program in the library.** Programs with several ROMs
   (e.g. Guess the Number) are listed once per ROM, which adds near-identical
   rows. List the database's first ROM only, and offer the others in Settings.
