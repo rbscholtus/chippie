@@ -38,7 +38,7 @@ Additions and corrections in `assets/catalogue/overlay.json`. `catalogue-gen` de
 - change Alien-Inv8sion: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - change Matches: description: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - change Business Is Contagious: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
-- add Depot: not yet proposed upstream
+- add Depot: waiting for https://github.com/chip-8/chip-8-database/pull/38
 
 ## Not in chip-8-database
 
