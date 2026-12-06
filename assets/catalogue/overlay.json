@@ -141,6 +141,15 @@
       "upstream": "https://github.com/chip-8/chip-8-database/pull/36",
       "sha1": "24fd50a95b84e3a42e336a06567a9752f17b9979",
       "description": "Keys 1 and 3 set fewer or more matches, and 2 starts the game. Player 1 takes 1, 2 or 3 matches with keys 4, 5 and 6; player 2 with keys 7, 8 and 9."
+    },
+    {
+      "upstream": "https://github.com/chip-8/chip-8-database/pull/36",
+      "sha1": "33ec2f3081bed56438dc207477f06cd77f3f07d9",
+      "keys": {
+        "up": 5,
+        "down": 8,
+        "a": 6
+      }
     }
   ]
 }

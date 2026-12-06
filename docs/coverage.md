@@ -37,6 +37,7 @@ Additions and corrections in `assets/catalogue/overlay.json`. `catalogue-gen` de
 - change Climax Slideshow - Part 2: keys, description: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - change Alien-Inv8sion: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - change Matches: description: waiting for https://github.com/chip-8/chip-8-database/pull/36
+- change Business Is Contagious: keys: waiting for https://github.com/chip-8/chip-8-database/pull/36
 - add Depot: not yet proposed upstream
 
 ## Not in chip-8-database

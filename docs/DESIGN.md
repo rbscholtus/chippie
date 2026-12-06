@@ -826,7 +826,10 @@ The prompts used for each cabinet, and tips for making new skins, are in
 - If the database has a `keys` hint for a ROM, the line under the TV names
   its keys ("Keys: ↑ W · ↓ S · A E"), then any other keys the game has read
   ("· also F V"), so a hint never hides a key the game uses. Without a hint
-  it lists the keys read ("Keys it reads: …"). A game with a hint that reads
+  it lists the keys read ("Keys it reads: …"), adding "· and waits for any
+  key" if the game also used `Fx0A`: a game may compare the key `Fx0A`
+  returns with others (Business Is Contagious' menus do), which the line
+  can't show. A game with a hint that reads
   all 16 keys is scanning the keypad, which says nothing: then only the hint
   shows (`input.AlsoRead`).
 - If a ROM has a `keys` hint, extra keys work next to the usual layout: the

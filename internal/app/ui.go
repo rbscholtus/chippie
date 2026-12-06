@@ -286,7 +286,10 @@ func (u *ui) drawRunningStatus(dst *ebiten.Image, g *Game, area image.Rectangle)
 
 // keysLine describes the running game's controls: the database's hint if
 // it has one, then the other keys the game has checked so far (all of them
-// without a hint), so the hint never hides a key the game uses.
+// without a hint), so the hint never hides a key the game uses. Without a
+// hint, a game that also waits for any key (FX0A) says so: it may compare
+// the key it gets with others, which can't be seen (e.g. the menus of
+// Business Is Contagious, which only ever check E directly).
 func (u *ui) keysLine(g *Game) string {
 	read, anyKey := g.machine.KeysRead()
 	also := input.AlsoRead(input.HintMask(g.current.Keys), read)
@@ -296,6 +299,8 @@ func (u *ui) keysLine(g *Game) string {
 		return "Keys: " + input.DescribeControls(g.current.Keys) + " · also " + input.DescribeMask(also)
 	case len(g.current.Keys) > 0:
 		return "Keys: " + input.DescribeControls(g.current.Keys)
+	case also != 0 && anyKey:
+		return "Keys it reads: " + input.DescribeMask(also) + " · and waits for any key"
 	case also != 0:
 		return "Keys it reads: " + input.DescribeMask(also)
 	case anyKey:
