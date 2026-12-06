@@ -430,11 +430,13 @@ func (g *Game) paletteWithTint(sha1 string) crt.Palette {
 
 // powerOff switches the TV off: the picture collapses and the emulator
 // stops. Any click, tap or key switches it back on (Update, stateOff), and
-// the game restarts (switchOn).
+// the game restarts (switchOn). The game's flag registers are saved now,
+// as on pause, in case the page is closed next.
 func (g *Game) powerOff() {
 	g.state = stateOff
 	g.sound.SetBuzzer(false)
 	input.Release(g.machine)
+	g.flags.flush(g.Prefs)
 	g.osd.clear()
 }
 

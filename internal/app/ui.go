@@ -293,9 +293,9 @@ func (u *ui) keysLine(g *Game) string {
 
 	switch {
 	case len(g.current.Keys) > 0 && also != 0:
-		return "Keys: " + input.DescribeHints(g.current.Keys) + " · also " + input.DescribeMask(also)
+		return "Keys: " + input.DescribeControls(g.current.Keys) + " · also " + input.DescribeMask(also)
 	case len(g.current.Keys) > 0:
-		return "Keys: " + input.DescribeHints(g.current.Keys)
+		return "Keys: " + input.DescribeControls(g.current.Keys)
 	case also != 0:
 		return "Keys it reads: " + input.DescribeMask(also)
 	case anyKey:
@@ -419,7 +419,7 @@ func (u *ui) drawDetails(dst *ebiten.Image, e library.Entry) {
 
 	keys := "Keys: shown under the picture once the game reads them."
 	if len(e.Keys) > 0 {
-		keys = "Keys: " + input.DescribeHints(e.Keys)
+		keys = "Keys: " + input.DescribeControls(e.Keys)
 	}
 
 	u.text(dst, u.fit(keys, maxW), x, y, inkColour)
