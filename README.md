@@ -77,7 +77,9 @@ remote highlights them), and the arrow keys, Space and Shift work too: the
 arrows for the game's directions, Space and Shift for its two buttons.
 Otherwise Chippie watches the game: every key it checks is added to a
 "Keys it reads" line, and lit on the remote, so after a few seconds of play
-you can see its controls. A game that waits for any key says so.
+you can see its controls. A game that waits for any key says so. Such a game
+may then check which key it got, which Chippie can't see, so it may use more
+keys than the line shows.
 
 ### Saved high scores
 

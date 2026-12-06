@@ -1,10 +1,11 @@
-# Draft 09: keys hints for nine ROMs, notes for four
+# Draft 09: keys hints for ten ROMs, notes for four
 
 - **Where:** PR to [chip-8/chip-8-database](https://github.com/chip-8/chip-8-database),
   from branch `keys-hints` of the owner's fork, based on `master`. It only
   adds `keys` and `description` fields to ROMs the database already has.
 - **Status:** submitted 2026-11-24: [chip-8-database#36](https://github.com/chip-8/chip-8-database/pull/36).
-- **Overlay entries:** the ten "change" entries in
+  Business Is Contagious added on 2026-12-06, with the owner's approval.
+- **Overlay entries:** the eleven "change" entries in
   `assets/catalogue/overlay.json`, linked to #36.
 
 ## What and why
@@ -29,6 +30,7 @@ other descriptions do ("Press 5 to begin").
 | Climax Slideshow - Part 1 (#247) | `Climax Slideshow - Part 1 (by Revival Studios)(2008).sc8` | `9d9f88509b5033152b7b49d2c7ea3c3c5fce2bd6` | | | | | 5 (next picture) | | played; it reads key 5 only |
 | Climax Slideshow - Part 2 (#248) | `Climax Slideshow - Part 2 (by Revival Studios)(2008).sc8` | `6bb78d8a0aba93ea18eabdd0134cbdccd1dc2d16` | | | | | 5 (next picture) | | as Part 1 |
 | Alien-Inv8sion (#200) | `Alien-Inv8sion.xo8` | `24ef21009527ee674de44ccb37e37081654883f9` | 5 | 8 | 7 | 9 | 6 (fire) | | the program's description (Timendus' README); played |
+| Business Is Contagious (#170) | `businessiscontagious.ch8` | `33ec2f3081bed56438dc207477f06cd77f3f07d9` | 5 | 8 | | | 6 (choose) | | John Earnest's source (chip8Archive `src/businessiscontagious/`): it uses only W, S and E. The menus wait for any key (`v0 := key`) and compare it with those; the dialogs and the quantity screen check them directly. Played |
 
 **Descriptions** (the ROM's own; the programs' stay as they are):
 
@@ -60,11 +62,11 @@ other descriptions do ("Press 5 to begin").
 
 ## The PR
 
-**Title:** Keys hints for nine ROMs, and notes for four
+**Title:** Keys hints for ten ROMs, and notes for four
 
 **Body:**
 
-> This adds `keys` hints to nine ROMs, and a `description` to four whose
+> This adds `keys` hints to ten ROMs, and a `description` to four whose
 > controls don't fit the hint's names or that need a note. All but the
 > CHIP-8 Astro Dodge were played (its hint is from Revival's notes, which
 > cover both versions), and they agree with the authors' notes where there
@@ -80,6 +82,10 @@ other descriptions do ("Press 5 to begin").
 > - **SuperWorm V4**: 2/4/6/8.
 > - **Climax Slideshow**, Parts 1 and 2: 5 shows the next picture.
 > - **Alien-Inv8sion**: 5/8/7/9 move, 6 fires (Timendus' README).
+> - **Business Is Contagious** (John Earnest): W and S (5/8) move through
+>   the menus, E (6) chooses. Its menus wait for any key and compare it with
+>   these three; the dialogs and the quantity screen check them directly.
+>   The source uses no other keys.
 >
 > Descriptions:
 >

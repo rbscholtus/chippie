@@ -461,12 +461,17 @@ func TestFilterChipsLayout(t *testing.T) {
 }
 
 // TestKeysLine checks that the keys line adds the keys a game reads to its
-// hint, and lists them alone without one.
+// hint, and lists them alone without one, saying when the game also waits
+// for any key.
 func TestKeysLine(t *testing.T) {
 	t.Parallel()
 
 	// 6006 E09E 1202: read key 6 (E) over and over.
 	readsE := []byte{0x60, 0x06, 0xE0, 0x9E, 0x12, 0x02}
+	// 6006 E09E F00A 1200: read key 6 (E), then wait for any key.
+	readsEThenWaits := []byte{0x60, 0x06, 0xE0, 0x9E, 0xF0, 0x0A, 0x12, 0x00}
+	// F00A 1200: wait for any key.
+	waits := []byte{0xF0, 0x0A, 0x12, 0x00}
 	wasd := map[string]int{"up": 5, "left": 7, "down": 8, "right": 9}
 
 	tests := []struct {
@@ -478,6 +483,9 @@ func TestKeysLine(t *testing.T) {
 		{"the hint and a key beyond it", wasd, readsE, "Keys: ↑ W · ↓ S · ← A · → D (or arrows) · also E"},
 		{"the hint, before the game reads a key", wasd, nil, "Keys: ↑ W · ↓ S · ← A · → D (or arrows)"},
 		{"no hint: the keys read", nil, readsE, "Keys it reads: E"},
+		{"no hint: a key read, then any key", nil, readsEThenWaits, "Keys it reads: E · and waits for any key"},
+		{"no hint: any key only", nil, waits, "Press any key (1–4, Q–R, A–F, Z–V)"},
+		{"the hint covers a game that waits for any key", wasd, waits, "Keys: ↑ W · ↓ S · ← A · → D (or arrows)"},
 		{"no hint, nothing read", nil, nil, ""},
 	}
 
